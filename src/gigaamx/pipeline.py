@@ -227,7 +227,7 @@ class Transcriber:
                 dirty = True
             # кривая «порог → число говорящих» для подсказки и голосовая дорожка для уверенности:
             # считаются один раз из признаков, дальше берутся из кэша
-            if "_count_curve" not in variants and cache.has(feat_name):
+            if cfg.speaker_hint and "_count_curve" not in variants and cache.has(feat_name):
                 f = load_features()
                 variants["_count_curve"] = count_curve(
                     f.seg, f.emb, cfg.diarization.method, cfg.diarization.min_cluster_size
@@ -240,7 +240,7 @@ class Transcriber:
             if dirty:
                 cache.save_json(var_name, variants)
             del features
-            report.speaker_hint = speaker_hint(variants.get("_count_curve", []))
+            report.speaker_hint = speaker_hint(variants.get("_count_curve", [])) if cfg.speaker_hint else None
             report.notes.extend(diar.notes)
 
         with self._phase(report, "Очистка"):

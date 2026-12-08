@@ -110,6 +110,9 @@ class Config:
     names: list[str] = field(default_factory=list)
     edits: list[dict] = field(default_factory=list)  # ручные правки говорящих (gigaamx.edits)
     voices: bool = False  # узнавать говорящих по сохранённым голосовым профилям (gigaamx.voices)
+    # подсказка числа говорящих (gigaamx.hint): на dev угадывала чаще выбора pyannote, на test реже —
+    # поэтому выключена по умолчанию (docs/report.md)
+    speaker_hint: bool = False
     models_dir: Path = field(default_factory=default_models_dir)
     cache_dir: Path = field(default_factory=default_cache_dir)
     use_cache: bool = True
