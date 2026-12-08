@@ -64,13 +64,16 @@ def test_gated_repo_gives_agree_link_and_other_models_still_download(fake_hub, t
     assert (tmp_path / "gigaam-v3-e2e-rnnt-mlx/weights.safetensors").is_file()
 
 
-def test_gated_repo_without_token_explains_how_to_pass_it():
-    asset = dl.PYANNOTE[0]
-    msg = dl.explain_error(asset, http_error(GatedRepoError, 401), has_token=False)
-    assert "huggingface.co/settings/tokens" in msg
-    assert "HF_TOKEN" in msg
-    assert "hf auth login" in msg
-    assert "https://huggingface.co/pyannote/speaker-diarization-3.1" in msg
+def test_gated_repos_without_token_list_agree_links_and_explain_token_once(fake_hub, tmp_path):
+    fake_hub["token"] = None
+    fake_hub["gated_fail"] = {"pyannote/speaker-diarization-3.1", "pyannote/segmentation-3.0"}
+    problems = dl.download_models(tmp_path, ["v3_rnnt"], log=lambda *_: None)
+    text = "\n".join(problems)
+    assert "https://huggingface.co/pyannote/speaker-diarization-3.1" in text
+    assert "https://huggingface.co/pyannote/segmentation-3.0" in text
+    assert text.count("huggingface.co/settings/tokens") == 1
+    assert "HF_TOKEN" in problems[-1]
+    assert "hf auth login" in problems[-1]
 
 
 def test_rejected_token_on_open_repo():

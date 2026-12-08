@@ -86,18 +86,25 @@ def online():
             os.environ["HF_HUB_OFFLINE"] = old_env
 
 
+def _status(error: Exception) -> int | None:
+    return getattr(getattr(error, "response", None), "status_code", None)
+
+
+def is_gated_denial(asset: Asset, error: Exception) -> bool:
+    from huggingface_hub.errors import GatedRepoError
+
+    return isinstance(error, GatedRepoError) or (asset.gated and _status(error) in (401, 403))
+
+
 def explain_error(asset: Asset, error: Exception, has_token: bool) -> str:
-    """Что сделать пользователю, чтобы скачивание прошло."""
-    from huggingface_hub.errors import GatedRepoError, HfHubHTTPError, RepositoryNotFoundError
+    """Что сделать пользователю, чтобы скачивание прошло. Как передать токен, download_models пишет один раз."""
+    from huggingface_hub.errors import HfHubHTTPError, RepositoryNotFoundError
 
     url = f"https://huggingface.co/{asset.repo}"
-    status = getattr(getattr(error, "response", None), "status_code", None)
-    if isinstance(error, GatedRepoError) or (asset.gated and status in (401, 403)):
+    status = _status(error)
+    if is_gated_denial(asset, error):
         if not has_token:
-            return (
-                f"{asset.repo}: закрытая модель, нужен токен Hugging Face.\n  {TOKEN_HELP}\n"
-                f"  Затем примите условия: {url} → «Agree and access repository»."
-            )
+            return f"{asset.repo}: закрытая модель. Примите условия: {url} → «Agree and access repository»."
         return (
             f"{asset.repo}: доступ закрыт. Откройте {url} под тем же аккаунтом, что и токен, "
             "и нажмите «Agree and access repository» (одобряется сразу), затем повторите."
@@ -118,6 +125,7 @@ def download_models(models_dir: Path, models: list[str], log=print) -> list[str]
     models_dir = Path(models_dir).expanduser()
     models_dir.mkdir(parents=True, exist_ok=True)
     problems = []
+    need_token = False
     with online():
         has_token = get_token() is not None
         for asset in assets_for(models):
@@ -130,9 +138,12 @@ def download_models(models_dir: Path, models: list[str], log=print) -> list[str]
                 snapshot_download(asset.repo, local_dir=target, allow_patterns=[*asset.files, *asset.optional])
             except Exception as e:
                 problems.append(explain_error(asset, e, has_token))
+                need_token |= not has_token and is_gated_denial(asset, e)
                 continue
             if not is_complete(asset, models_dir):
                 problems.append(f"{asset.repo}: после скачивания нет файлов {', '.join(asset.files)}")
+    if need_token:
+        problems.append(f"Затем нужен токен Hugging Face.\n  {TOKEN_HELP}")
     return problems
 
 
