@@ -1,0 +1,49 @@
+# Веса моделей и локальные данные
+models/
+*.safetensors
+*.bin
+*.npz
+
+# Окружение и кэши
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Записи и видео: личные данные не попадают в репозиторий
+*.m4a
+*.mp3
+*.wav
+*.flac
+*.ogg
+*.opus
+*.aac
+*.wma
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+
+# Результаты расшифровки
+*.speakers.*
+out/
+
+# Секреты
+.env
+.env.*
+*.token
+.huggingface/
+
+# Системное и редакторы
+.DS_Store
+.idea/
+.vscode/
+*.swp
