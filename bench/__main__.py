@@ -4,6 +4,7 @@ build    собрать эталон (скачивает открытые ист
 verify   сверить файлы эталона с хешами манифеста
 run      прогнать системы: --split dev|test [--final] [--sets synth,stereo,live,private] [--systems a,b]
 tables   пересобрать таблицы в README и docs/report.md из bench/results
+label    своя запись в приватный эталон: label расшифровка.json запись.m4a [--split test]
 all      build (если нет данных) → run dev → run test --final → tables
 """
 
@@ -33,6 +34,12 @@ def main(argv=None) -> int:
     r.add_argument("--limit", type=int, help="первые N записей каждого набора (для отладки)")
     r.add_argument("--out", help="имя файла результатов вместо <split>.json")
     sub.add_parser("tables")
+    lb = sub.add_parser("label", help="расшифровка, исправленная в окне → $GIGAAMX_BENCH_PRIVATE")
+    lb.add_argument("transcript", help="выгрузка «Данные · JSON» из окна")
+    lb.add_argument("audio")
+    lb.add_argument("--split", choices=["dev", "test"], default="test")
+    lb.add_argument("--id", help="имя записи (по умолчанию из хеша звука)")
+    lb.add_argument("--checked", action="store_true", help="расшифровка проверена, править было нечего")
     sub.add_parser("all")
     args = ap.parse_args(argv)
 
@@ -55,6 +62,11 @@ def main(argv=None) -> int:
 
         systems = args.systems.split(",") if args.systems else None
         run(args.split, args.sets.split(","), systems, args.final, args.boot, args.limit, args.out)
+    elif args.cmd == "label":
+        from .labels import add_recording
+
+        rttm = add_recording(args.transcript, args.audio, args.split, args.id, args.checked)
+        print(f"Добавлено в приватный эталон ({args.split}): {rttm.stem}")
     elif args.cmd == "tables":
         from .tables import update
 
