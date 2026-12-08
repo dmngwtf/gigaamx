@@ -10,11 +10,11 @@ import copy
 import sys
 import time
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from . import align, postprocess
+from . import align, edits, postprocess
 from .asr import ASR_VERSION, AsrStats, GigaAM, RawChunk, finalize
 from .audio import AUDIO_VERSION, SR, decode, frame_db, probe_channels, read_wav
 from .cache import StageCache, params_key, source_key
@@ -81,6 +81,9 @@ class Result:
     report: Report
     config: Config
     cache_key: str = ""  # каталог стадий в config.cache_dir: по нему запись пересчитывается без исходника
+    raw_turns: list[Turn] = field(default_factory=list)  # разметка pyannote до очистки (метки SPEAKER_xx)
+    overlap_turns: list[Turn] = field(default_factory=list)  # с наложениями, после слияния фантомов
+    centroids: dict = field(default_factory=dict)  # итоговый говорящий → центроид голоса (в экспорт не идёт)
 
     def export(self, out_dir: Path | None = None, formats=("txt", "json", "srt")) -> list[Path]:
         from .export import write
@@ -149,11 +152,12 @@ class Transcriber:
         if duration < 0.1:
             self._note(report, "В записи нет звука")
             return Result(src, duration, [], [], [], {}, report, cfg, key)
+        extra: dict = {}
         if stereo is not None:
-            utts, words, turns, names = self._run_stereo(stereo, cache, report)
+            utts, words, turns, names = self._run_stereo(stereo, cache, report, extra)
         else:
-            utts, words, turns, names = self._run_diarized(audio, cache, report)
-        return Result(src, duration, utts, words, turns, names, report, cfg, key)
+            utts, words, turns, names = self._run_diarized(audio, cache, report, extra)
+        return Result(src, duration, utts, words, turns, names, report, cfg, key, **extra)
 
     def _wav(self, cache: StageCache, src: Path, channels: int, ph) -> np.ndarray:
         name = _wav_name(channels)
@@ -167,7 +171,10 @@ class Transcriber:
 
     # ---------- обычный режим: pyannote + GigaAM ----------
 
-    def _run_diarized(self, audio, cache: StageCache, report: Report):
+    def _run_diarized(self, audio, cache: StageCache, report: Report, extra: dict):
+        import numpy as np
+
+        from .confidence import voice_track
         from .diarize import (
             DiarFeatures,
             Diarization,
@@ -178,21 +185,32 @@ class Transcriber:
             likely_variants,
             variant_key,
         )
+        from .hint import count_curve, speaker_hint
 
         cfg = self.config
         with self._phase(report, "Диаризация") as ph:
             feat_key = params_key(**features_key_params(cfg.models_dir))
             feat_name = f"diar-{feat_key}.npz"
+            voice_name = f"voice-{feat_key}.npy"
             var_name = f"diarvar-{params_key(features=feat_key, **clustering_key_params(cfg.diarization))}.json"
             variants = cache.load_json(var_name) if cache.has(var_name) else {}
             key = variant_key(cfg.diarization)
+            features = None
+            dirty = False
+
+            def load_features():
+                nonlocal features
+                if features is None:
+                    features = DiarFeatures.load(cache.dir / feat_name)
+                return features
+
             if key in variants:
                 diar = Diarization.from_json(variants[key]["diarization"])
                 report.device = variants[key]["device"]
                 ph["cached"] = True
             else:
                 if cache.has(feat_name):
-                    features = DiarFeatures.load(cache.dir / feat_name)
+                    load_features()
                     ph["cached"] = True
                 else:
                     features = compute_features(audio, cfg.models_dir, cfg.diarization.device, self.progress)
@@ -206,8 +224,23 @@ class Transcriber:
                     alt_key = variant_key(alt)
                     if alt_key not in variants:
                         variants[alt_key] = {"diarization": cluster(features, alt).to_json(), "device": features.device}
+                dirty = True
+            # кривая «порог → число говорящих» для подсказки и голосовая дорожка для уверенности:
+            # считаются один раз из признаков, дальше берутся из кэша
+            if "_count_curve" not in variants and cache.has(feat_name):
+                f = load_features()
+                variants["_count_curve"] = count_curve(
+                    f.seg, f.emb, cfg.diarization.method, cfg.diarization.min_cluster_size
+                )
+                dirty = True
+            if not cache.has(voice_name) and cache.has(feat_name):
+                f = load_features()
+                np.save(cache.path(voice_name), voice_track(f.seg, f.seg_window, f.emb, len(audio) / SR))
+            track = np.load(cache.dir / voice_name) if cache.has(voice_name) else None
+            if dirty:
                 cache.save_json(var_name, variants)
-                del features
+            del features
+            report.speaker_hint = speaker_hint(variants.get("_count_curve", []))
             report.notes.extend(diar.notes)
 
         with self._phase(report, "Очистка"):
@@ -238,24 +271,45 @@ class Transcriber:
                 report.words_reassigned = align.smooth_sentences(
                     words, cfg.align.flip_words, cfg.align.flip_seconds, cfg.align.sentence_gap
                 )
-            align.attach_punctuation(words)
             report.overlap_words = align.mark_overlap(words, regions)
+            set_confidence(words, track, diar.centroids)
+            if cfg.edits:
+                exclusive, report.words_edited = edits.apply(words, exclusive, cfg.edits)
+                for w in words:  # говорящего, выбранного человеком, не подсвечиваем как сомнительного
+                    if w.speaker.startswith("NEW_") or _edited(w, cfg.edits):
+                        w.confidence = 1.0
+            align.attach_punctuation(words)
             utts = align.build_utterances(words, cfg.align.paragraph_gap)
             utts, report.backchannels = align.apply_backchannels(
                 utts, cfg.align.backchannels, cfg.align.paragraph_gap, cfg.align.backchannel_gap
             )
             names = align.rename_speakers(utts, cfg.names)
             _relabel_rest(names, words, exclusive)
+            extra["raw_turns"] = list(diar.turns)
+            extra["overlap_turns"] = [Turn(t.start, t.end, names.get(t.speaker, t.speaker)) for t in regular]
+            extra["centroids"] = {names[r]: c for r, c in diar.centroids.items() if r in names}
 
         spoken = {u.speaker for u in utts} | {a.speaker for u in utts for a in u.asides}
         report.speakers_final = len(spoken)
         report.silent_speakers = len({t.speaker for t in exclusive} - spoken)
         report.merges = [{**asdict(m), "target": names.get(m.target, m.target)} for m in merges]
+        self._finish(report, utts, words, exclusive, extra)
         return utts, words, exclusive, names
+
+    def _finish(self, report: Report, utts, words, turns, extra: dict) -> None:
+        """Общее для обоих режимов: узнавание голосов и сводка встречи."""
+        from .summary import summarize
+
+        cfg = self.config
+        if cfg.voices and extra.get("centroids"):
+            from .voices import VoiceStore
+
+            report.voice_matches = [{"speaker": spk, **m} for spk, m in VoiceStore().match(extra["centroids"]).items()]
+        report.summary = summarize(utts, words, turns, extra.get("overlap_turns")).to_dict()
 
     # ---------- стерео: канал = говорящий ----------
 
-    def _run_stereo(self, stereo, cache: StageCache, report: Report):
+    def _run_stereo(self, stereo, cache: StageCache, report: Report, extra: dict):
         from .stereo import filter_bleed
 
         cfg = self.config
@@ -279,7 +333,9 @@ class Transcriber:
             )
             names = align.rename_speakers(utts, cfg.names, order=[f"CH{c + 1}" for c in range(len(channels))])
             _relabel_rest(names, words, word_turns)
+            extra["overlap_turns"] = list(word_turns)
         report.speakers_raw = report.speakers_final = len({u.speaker for u in utts})
+        self._finish(report, utts, words, word_turns, extra)
         return utts, words, word_turns, names
 
     # ---------- распознавание с кэшем ----------
@@ -340,6 +396,21 @@ def _wav_name(channels: int) -> str:
 def wav_path(cache_dir: Path, key: str) -> Path:
     """Нормализованный моно-WAV записи в кэше (для плеера, когда исходник недоступен)."""
     return Path(cache_dir).expanduser() / key / _wav_name(1)
+
+
+def set_confidence(words: list[Word], track, centroids: dict) -> None:
+    """Уверенность в говорящем для каждого слова (см. gigaamx.confidence)."""
+    from .confidence import margins, probability
+
+    content = [w for w in words if not w.is_punct and w.speaker is not None]
+    ms = margins(track, [(w.start, w.end) for w in content], [w.speaker for w in content], centroids)
+    for w, m in zip(content, ms, strict=True):
+        w.confidence = round(probability(m, w.overlap), 3)
+
+
+def _edited(w: Word, edit_list: list[dict]) -> bool:
+    mid = (w.start + w.end) / 2
+    return any(e.get("op") == "move" and e["start"] <= mid <= e["end"] for e in edit_list)
 
 
 def _relabel_rest(names: dict[str, str], words: list[Word], turns: list[Turn]) -> None:

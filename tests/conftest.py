@@ -40,8 +40,22 @@ CHUNKS = [
 ]
 
 
+def _fake_features():
+    """Окна по 1 с: 0–6 с звучит голос A, 6,5–9,5 с — голос B (как в DIAR)."""
+    seg = np.zeros((10, 10, 3), dtype=np.float32)
+    emb = np.full((10, 3, 3), np.nan, dtype=np.float32)
+    for c in range(10):
+        if c < 6:
+            seg[c, :, 0], emb[c, 0] = 1, unit(1, 0, 0)
+        elif c >= 7 or c == 6:
+            seg[c, 5:, 1], emb[c, 1] = 1, unit(0, 1, 0)
+    return seg, emb
+
+
 class FakeFeatures:
     device = "cpu"
+    seg, emb = _fake_features()
+    seg_window = (0.0, 1.0, 1.0)
 
     def save(self, path):
         path.write_bytes(b"fake")

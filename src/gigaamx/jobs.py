@@ -163,7 +163,10 @@ def restore_utterances(data: dict, names: dict[str, str]) -> list[Utterance]:
     out = []
     for u in data.get("utterances", []):
         spk = name(u["speaker"])
-        words = [Word(w["text"], w["start"], w["end"], spk, bool(w.get("overlap"))) for w in u.get("words", [])]
+        words = [
+            Word(w["text"], w["start"], w["end"], spk, bool(w.get("overlap")), w.get("speaker_confidence"))
+            for w in u.get("words", [])
+        ]
         asides = [Aside(name(a["speaker"]), a["text"], a["start"], a["end"]) for a in u.get("asides", [])]
         out.append(Utterance(spk, u["start"], u["end"], words, asides))
     return out

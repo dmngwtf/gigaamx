@@ -50,7 +50,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     )
     tune.add_argument("--min-cluster-size", type=int)
     tune.add_argument("--min-duration-off", type=float)
-    tune.add_argument("--phantom-cosine", type=float, help="сходство голоса для слияния фантома, по умолчанию 0.65")
+    tune.add_argument("--phantom-cosine", type=float, help="сходство голоса для слияния фантома, по умолчанию 0.60")
     tune.add_argument(
         "--phantom-share", type=float, help="доля речи, ниже которой спикер — кандидат в фантомы, по умолчанию 0.10"
     )

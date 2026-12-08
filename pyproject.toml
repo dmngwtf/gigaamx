@@ -43,19 +43,33 @@ transcribe-speakers = "gigaamx.cli:main"
 gigaamx = "gigaamx.cli:main"
 gigaamx-download = "gigaamx.download:main"
 
+[project.optional-dependencies]
+llm = [
+    "mlx-lm>=0.31",
+]
+
 [build-system]
 requires = ["uv_build>=0.11.8,<0.12"]
 build-backend = "uv_build"
 
 [dependency-groups]
+bench = [
+    "meeteval>=0.4.3",
+    "pyarrow>=26.0.1",
+]
 dev = [
     "httpx>=0.29.0",
     "pytest>=8",
     "ruff>=0.14",
 ]
 
+[tool.uv]
+# эталон (bench/) и его тесты нужны и в CI
+default-groups = ["dev", "bench"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # пакет bench/ (эталон) импортируется из корня клона
 
 [tool.ruff]
 line-length = 120
