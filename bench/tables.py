@@ -86,7 +86,8 @@ HEAD = {
         "wer": "WER",
         "spk": "Speaker count right",
         "step": "Step",
-        "vs_der": "ΔDER vs gigaamx",
+        "vs_der": "ΔDER ±0.25 s vs gigaamx",
+        "vs_der0": "ΔDER, no collar",
         "vs_cp": "ΔcpWER vs gigaamx",
         "dder": "ΔDER when off",
         "dcp": "ΔcpWER when off",
@@ -108,7 +109,8 @@ HEAD = {
         "wer": "WER",
         "spk": "Число говорящих угадано",
         "step": "Шаг",
-        "vs_der": "ΔDER относительно gigaamx",
+        "vs_der": "ΔDER ±0,25 с относительно gigaamx",
+        "vs_der0": "ΔDER без допуска",
         "vs_cp": "ΔcpWER относительно gigaamx",
         "dder": "ΔDER без шага",
         "dcp": "ΔcpWER без шага",
@@ -265,8 +267,16 @@ def table_compare(lang: str, split: str = "test") -> str:
                 continue
             # на живых звонках эталонный текст — выход GigaAM: честна только разница с тем же распознаванием
             cp = "—" if set_name == "live" and name == "gigastt" else ci(d["cpwer"], lang, True)
-            rows.append([SET_NAMES[lang][set_name], SYSTEM_NAMES[lang][name], ci(d["der25"], lang, True), cp])
-    return _table([h["set"], h["system"], h["vs_der"], h["vs_cp"]], rows)
+            rows.append(
+                [
+                    SET_NAMES[lang][set_name],
+                    SYSTEM_NAMES[lang][name],
+                    ci(d["der25"], lang, True),
+                    ci(d["der00"], lang, True),
+                    cp,
+                ]
+            )
+    return _table([h["set"], h["system"], h["vs_der"], h["vs_der0"], h["vs_cp"]], rows)
 
 
 PRODUCT = {
@@ -287,7 +297,7 @@ PRODUCT = {
         "inter": "interruptions found / correct (±1 s, who and whom)",
         "longest": "longest monologue found",
         "names": "Names from the text",
-        "names_m": "suggestions correct / speakers named",
+        "names_m": "correct of suggested · correct of named speakers",
         "voices": "Voice profiles",
         "voices_m": "own voice recognised / stranger accepted, at cosine",
     },
@@ -308,7 +318,7 @@ PRODUCT = {
         "inter": "перебивания: полнота / точность (±1 с, кто и кого)",
         "longest": "самый длинный монолог найден",
         "names": "Имена по тексту",
-        "names_m": "верных подсказок / названо говорящих",
+        "names_m": "верных из предложенных · верных из названных в разметке",
         "voices": "Голосовые профили",
         "voices_m": "свой голос узнан / чужой принят, при косинусе",
     },
@@ -331,7 +341,8 @@ def table_product(lang: str) -> str:
     rows.append(["", t["doubt"], f"{pct(c['share_doubtful'], lang)} / {pct(c['err_doubtful'], lang)}"])
     rows.append(["", t["rest"], pct(c["err_confident"], lang)])
     sm = st["summary"]["sets"]
-    keys = (("synth", sets["synth"]), ("live/stereo-split", sets["live"] + " · stereo"), ("live", sets["live"]))
+    stereo_mode = " · стерео-режим" if lang == "ru" else " · stereo mode"
+    keys = (("synth", sets["synth"]), ("live/stereo-split", sets["live"] + stereo_mode), ("live", sets["live"]))
     for key, label in keys:
         x = sm.get(key)
         if not x:
@@ -349,7 +360,7 @@ def table_product(lang: str) -> str:
             rows.append(["", f"{t['longest']}: {label}", ci(x["longest_correct"], lang)])
     nm = st["names"]["methods"]
     for name, v in nm.items():
-        label = "regex" if name == "regex" else name
+        label = {"regex": "rules" if lang == "en" else "правила"}.get(name, name)
         rows.append(
             [
                 t["names"] if name == "regex" else "",
@@ -363,7 +374,7 @@ def table_product(lang: str) -> str:
         [
             t["voices"],
             f"{t['voices_m']} {num(pr['threshold'], lang, 2)} ({pr['speakers']})",
-            f"{pct(a['tar'], lang)} / {pct(a['far'], lang)}",
+            f"{pct(a['tar'], lang)} / {num(a['far'] * 100, lang, 2)}",
         ]
     )
     return _table([t["feature"], t["metric"], t["value"]], rows)
@@ -417,10 +428,11 @@ def update(extra: dict | None = None) -> list[Path]:
             text = path.read_text(encoding="utf-8")
             new = text
             for name, fn in tables.items():
-                pat = re.compile(rf"(<!-- bench:{name}:{lang} -->\n).*?(\n<!-- /bench:{name}:{lang} -->)", re.S)
+                # блок между метками может быть пустым (только что добавленные метки)
+                pat = re.compile(rf"(<!-- bench:{name}:{lang} -->\n)(?:.*?\n)?(<!-- /bench:{name}:{lang} -->)", re.S)
                 if pat.search(new):
                     body = fn(lang)
-                    new = pat.sub(lambda m, b=body: m.group(1) + b + m.group(2), new)
+                    new = pat.sub(lambda m, b=body: m.group(1) + b + "\n" + m.group(2), new)
             if new != text:
                 path.write_text(new, encoding="utf-8")
                 changed.append(path)
