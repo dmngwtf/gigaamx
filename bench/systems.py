@@ -17,6 +17,10 @@ from pathlib import Path
 from gigaamx import Config, Transcriber
 
 
+class Unsupported(Exception):
+    """Система не берёт эту запись (например, слишком длинную). В результатах она отмечается как пропуск."""
+
+
 @dataclass
 class Output:
     turns: list[tuple[float, float, str]]  # для DER
@@ -147,6 +151,9 @@ class _Gigastt:
         return f"http://127.0.0.1:{cls.port}"
 
 
+GIGASTT_MAX_SECONDS = 1800
+
+
 def run_gigastt(wav: Path, cache_dir: Path) -> Output:
     """gigastt 2.23.0 (Rust, GigaAM v3 e2e RNNT в ONNX + WeSpeaker): моно-смесь во FLAC (без потерь, укладывается
     в лимит запроса 50 МБ), диаризация на сервере. Ответ кэшируется."""
@@ -156,6 +163,9 @@ def run_gigastt(wav: Path, cache_dir: Path) -> Output:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     if not out_path.exists():
+        probe = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(wav)]
+        if float(subprocess.run(probe, capture_output=True, text=True, check=True).stdout) > GIGASTT_MAX_SECONDS:
+            raise Unsupported(f"gigastt 2.23.0 принимает до {GIGASTT_MAX_SECONDS} с (HTTP 413 audio_too_long)")
         flac = out_path.with_suffix(".flac")
         subprocess.run(
             ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(wav), "-ac", "1", "-c:a", "flac", str(flac)],

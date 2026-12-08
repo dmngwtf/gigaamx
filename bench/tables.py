@@ -37,8 +37,6 @@ SYSTEM_NAMES = {
         "gigastt": "gigastt --diarization",
         "stereo-split": "gigaamx --stereo-split",
         "all-off": "gigaamx, all cleanup off",
-        "hint-n": "gigaamx -n <hint>",
-        "llm-relabel": "gigaamx + LLM relabel",
     },
     "ru": {
         "gigaamx": "gigaamx 0.5 (по умолчанию)",
@@ -46,8 +44,6 @@ SYSTEM_NAMES = {
         "gigastt": "gigastt --diarization",
         "stereo-split": "gigaamx --stereo-split",
         "all-off": "gigaamx, вся очистка выключена",
-        "hint-n": "gigaamx -n <подсказка>",
-        "llm-relabel": "gigaamx + правка меток LLM",
     },
 }
 STEP_NAMES = {
@@ -90,6 +86,8 @@ HEAD = {
         "wer": "WER",
         "spk": "Speaker count right",
         "step": "Step",
+        "vs_der": "ΔDER vs gigaamx",
+        "vs_cp": "ΔcpWER vs gigaamx",
         "dder": "ΔDER when off",
         "dcp": "ΔcpWER when off",
         "split": "Split",
@@ -110,6 +108,8 @@ HEAD = {
         "wer": "WER",
         "spk": "Число говорящих угадано",
         "step": "Шаг",
+        "vs_der": "ΔDER относительно gigaamx",
+        "vs_cp": "ΔcpWER относительно gigaamx",
         "dder": "ΔDER без шага",
         "dcp": "ΔcpWER без шага",
         "split": "Часть",
@@ -134,6 +134,13 @@ LABELING = {
         "manual-corrected": "ручная правка вывода системы",
     },
 }
+
+
+def num(v, lang: str, digits: int = 1) -> str:
+    if v is None:
+        return "—"
+    s = f"{v:.{digits}f}"
+    return s.replace(".", ",") if lang == "ru" else s
 
 
 def pct(v, lang: str, signed: bool = False) -> str:
@@ -181,7 +188,7 @@ def table_data(lang: str) -> str:
                     SET_NAMES[lang][set_name],
                     split,
                     str(len(rs)),
-                    pct(sum(r.duration for r in rs) / 3600 / 100, lang),
+                    num(sum(r.duration for r in rs) / 3600, lang, 2),
                     f"{spk[0]}–{spk[-1]}" if len(spk) > 1 else str(spk[0]),
                     LABELING[lang].get(rs[0].labeling, rs[0].labeling),
                     rs[0].license,
@@ -197,15 +204,19 @@ def table_main(lang: str, split: str = "test") -> str:
     h = HEAD[lang]
     rows = []
     for set_name, systems in res["summary"].items():
-        for name in ("gigaamx", "naive", "gigastt", "stereo-split", "hint-n", "llm-relabel", "all-off"):
+        for name in ("gigaamx", "naive", "gigastt", "stereo-split", "all-off"):
             s = systems.get(name)
             if not s:
                 continue
             cp = "—" if set_name == "live" else ci(s["cpwer"], lang)  # эталонный текст — выход GigaAM
+            title = SYSTEM_NAMES[lang].get(name, name)
+            total = systems["gigaamx"]["n"] if "gigaamx" in systems else s["n"]
+            if s["n"] < total:
+                title += f" ({s['n']} {'из' if lang == 'ru' else 'of'} {total})"
             rows.append(
                 [
                     SET_NAMES[lang][set_name],
-                    SYSTEM_NAMES[lang].get(name, name),
+                    title,
                     ci(s["der25"], lang),
                     ci(s["der00"], lang),
                     ci(s["jer25"], lang),
@@ -240,7 +251,159 @@ def table_ablation(lang: str, split: str = "test") -> str:
     return _table([h["set"], h["step"], h["dder"], h["dcp"]], rows)
 
 
-TABLES = {"data": table_data, "main": table_main, "ablation": table_ablation}
+def table_compare(lang: str, split: str = "test") -> str:
+    """Базовые системы минус gigaamx на тех же записях: плюс значит, что базовая система хуже."""
+    res = load(split)
+    if not res:
+        return "_нет результатов_" if lang == "ru" else "_no results yet_"
+    h = HEAD[lang]
+    rows = []
+    for set_name, deltas in res["deltas"].items():
+        for name in ("naive", "gigastt"):
+            d = deltas.get(name)
+            if not d:
+                continue
+            # на живых звонках эталонный текст — выход GigaAM: честна только разница с тем же распознаванием
+            cp = "—" if set_name == "live" and name == "gigastt" else ci(d["cpwer"], lang, True)
+            rows.append([SET_NAMES[lang][set_name], SYSTEM_NAMES[lang][name], ci(d["der25"], lang, True), cp])
+    return _table([h["set"], h["system"], h["vs_der"], h["vs_cp"]], rows)
+
+
+PRODUCT = {
+    "en": {
+        "feature": "Feature",
+        "metric": "Metric (test)",
+        "value": "Value",
+        "hint": "Speaker-count hint",
+        "hint_m": "top-1 correct, recordings",
+        "hint_auto": "pyannote's own count",
+        "hint2": "right count among «likely» and «possible»",
+        "conf": "Speaker confidence",
+        "ece": "calibration error (ECE), words",
+        "doubt": "words flagged doubtful / their speaker error",
+        "rest": "speaker error of the other words",
+        "share": "Meeting summary",
+        "share_m": "speech-share error, p.p.",
+        "inter": "interruptions found / correct (±1 s, who and whom)",
+        "longest": "longest monologue found",
+        "names": "Names from the text",
+        "names_m": "suggestions correct / speakers named",
+        "voices": "Voice profiles",
+        "voices_m": "own voice recognised / stranger accepted, at cosine",
+    },
+    "ru": {
+        "feature": "Функция",
+        "metric": "Метрика (test)",
+        "value": "Значение",
+        "hint": "Подсказка числа говорящих",
+        "hint_m": "угадано с первого варианта, записи",
+        "hint_auto": "собственный выбор pyannote",
+        "hint2": "верное число среди «скорее» и «возможно»",
+        "conf": "Уверенность в говорящем",
+        "ece": "ошибка калибровки (ECE), слова",
+        "doubt": "доля сомнительных слов / ошибка говорящего в них",
+        "rest": "ошибка говорящего в остальных словах",
+        "share": "Сводка встречи",
+        "share_m": "ошибка долей речи, п. п.",
+        "inter": "перебивания: полнота / точность (±1 с, кто и кого)",
+        "longest": "самый длинный монолог найден",
+        "names": "Имена по тексту",
+        "names_m": "верных подсказок / названо говорящих",
+        "voices": "Голосовые профили",
+        "voices_m": "свой голос узнан / чужой принят, при косинусе",
+    },
+}
+
+
+def table_product(lang: str) -> str:
+    st = load("test-studies")
+    if not st:
+        return "_нет результатов_" if lang == "ru" else "_no results yet_"
+    t = PRODUCT[lang]
+    sets = SET_NAMES[lang]
+    rows = []
+    h = st["hint"]
+    rows.append([t["hint"], f"{t['hint_m']} ({h['n']})", ci(h["acc_hint"], lang)])
+    rows.append(["", t["hint_auto"], ci(h["acc_auto"], lang)])
+    rows.append(["", t["hint2"], ci(h["acc_hint_or_possible"], lang)])
+    c = st["confidence"]
+    rows.append([t["conf"], f"{t['ece']} ({c['n_words']})", pct(c["ece"], lang)])
+    rows.append(["", t["doubt"], f"{pct(c['share_doubtful'], lang)} / {pct(c['err_doubtful'], lang)}"])
+    rows.append(["", t["rest"], pct(c["err_confident"], lang)])
+    sm = st["summary"]["sets"]
+    keys = (("synth", sets["synth"]), ("live/stereo-split", sets["live"] + " · stereo"), ("live", sets["live"]))
+    for key, label in keys:
+        x = sm.get(key)
+        if not x:
+            continue
+        share = [v / 100 for v in x["share_error_pp"]]
+        rows.append([t["share"] if key == "synth" else "", f"{t['share_m']}: {label}", ci(share, lang)])
+        rows.append(
+            [
+                "",
+                f"{t['inter']}: {label}",
+                f"{pct(x['interruptions_recall'][0], lang)} / {pct(x['interruptions_precision'][0], lang)}",
+            ]
+        )
+        if key == "synth":
+            rows.append(["", f"{t['longest']}: {label}", ci(x["longest_correct"], lang)])
+    nm = st["names"]["methods"]
+    for name, v in nm.items():
+        label = "regex" if name == "regex" else name
+        rows.append(
+            [
+                t["names"] if name == "regex" else "",
+                f"{t['names_m']}: {label}",
+                f"{v['correct']}/{v['suggested']} · {v['correct']}/{v['labeled']}",
+            ]
+        )
+    pr = st["profiles"]
+    a = pr["at_threshold"]
+    rows.append(
+        [
+            t["voices"],
+            f"{t['voices_m']} {num(pr['threshold'], lang, 2)} ({pr['speakers']})",
+            f"{pct(a['tar'], lang)} / {pct(a['far'], lang)}",
+        ]
+    )
+    return _table([t["feature"], t["metric"], t["value"]], rows)
+
+
+def table_llm(lang: str) -> str:
+    rel = load("study-relabel")
+    if not rel:
+        return "_нет результатов_" if lang == "ru" else "_no results yet_"
+    head = (
+        ["Model", "Set (dev)", "cpWER before", "cpWER after", "Δ, p.p. (95% CI)", "Words relabelled, %", "Cost"]
+        if lang == "en"
+        else ["Модель", "Набор (dev)", "cpWER до", "cpWER после", "Δ, п. п. (95% ДИ)", "Переназначено слов, %", "Цена"]
+    )
+    rows = []
+    for model, v in rel["models"].items():
+        for i, (set_name, x) in enumerate(v["sets"].items()):
+            live = set_name == "live"  # эталонный текст живых звонков — выход GigaAM: абсолютный cpWER не показываем
+            rows.append(
+                [
+                    model if i == 0 else "",
+                    SET_NAMES[lang][set_name],
+                    "—" if live else pct(x["cpwer_before"], lang),
+                    "—" if live else pct(x["cpwer_after"], lang),
+                    ci(x["delta"], lang, True),
+                    pct(x["changed_share"], lang),
+                    f"${v.get('cost', 0):.3f}" if i == 0 else "",
+                ]
+            )
+    return _table(head, rows)
+
+
+TABLES = {
+    "data": table_data,
+    "main": table_main,
+    "ablation": table_ablation,
+    "compare": table_compare,
+    "product": table_product,
+    "llm": table_llm,
+}
 
 
 def update(extra: dict | None = None) -> list[Path]:

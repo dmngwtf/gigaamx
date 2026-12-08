@@ -23,7 +23,7 @@ from .build import MANIFEST, files_of, private_files, private_recordings
 from .formats import Recording, load_manifest, read_ref, read_rttm
 from .metrics import bootstrap, cpwer, der, jer, mean, plain_wer, ratio, tcpwer, word_speaker_correct
 from .sources import data_dir
-from .systems import Output, System, available
+from .systems import Output, System, Unsupported, available
 
 RESULTS = Path(__file__).parent / "results"
 COLLARS = (0.25, 0.0)
@@ -213,6 +213,7 @@ def run(
         raise SystemExit("Нет записей: сначала uv run python -m bench build")
     cache = bench_cache()
     rows: dict[str, list[dict]] = defaultdict(list)
+    skipped: list[dict] = []
     for i, (rec, files) in enumerate(recs, 1):
         ref_turns = read_rttm(files["rttm"])
         ref_segs = read_ref(files["ref"]) if files["ref"].exists() else []
@@ -221,12 +222,17 @@ def run(
         for sys_ in systems:
             if rec.set not in sys_.sets:
                 continue
-            out = sys_.run(files["wav"], cache)
+            try:
+                out = sys_.run(files["wav"], cache)
+            except Unsupported as e:
+                skipped.append({"system": sys_.name, "set": rec.set, "rec": label, "reason": str(e)})
+                print(f"  {sys_.name}: пропуск, {e}", file=sys.stderr, flush=True)
+                continue
             row = evaluate(rec, out, ref_turns, ref_segs)
             row["system"] = sys_.name
             rows[sys_.name].append(row)
     result = {"meta": meta(split), "systems": {s.name: {"title": s.title, "group": s.group} for s in systems}}
-    result["summary"], result["deltas"] = {}, {}
+    result["summary"], result["deltas"], result["skipped"] = {}, {}, skipped
     for set_name in sorted({r.set for r, _ in recs}):
         result["summary"][set_name], result["deltas"][set_name] = {}, {}
         base = [r for r in rows.get("gigaamx", []) if r["set"] == set_name]
