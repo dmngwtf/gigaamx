@@ -181,6 +181,7 @@ Test setup: MacBook Pro with M4 Pro and 24 GB, macOS 26.5, Python 3.12.15, torch
 | First run, empty cache | 81 s | Median of 3 runs (81, 82, 96 s), about 18× real time. Diarization takes 72 s on MPS, recognition 7 s. |
 | Re-run with another `-n`, `--names`, `--backchannels`, preset or format | 0.17 s | Every stage comes from the cache. |
 | Re-run with a new `--threshold` | 13.7 s, then 0.18 s | Re-clustering from the cached embeddings. |
+| Re-run with `--model v4_rnnt` vs `v3_rnnt` | 5.1 s vs 7.0 s | New recognition, diarization from the cache. Peak RSS 1.0 GB vs 1.5 GB. |
 
 Peak RSS was 2.0–2.2 GB. macOS reports a peak memory footprint of 7.0 GB, which includes the Metal buffers that PyTorch (MPS) and MLX allocate in unified memory. Diarization takes about 90% of a cold run.
 
@@ -190,7 +191,7 @@ Peak RSS was 2.0–2.2 GB. macOS reports a peak memory footprint of 7.0 GB, whic
 - The cleanup thresholds come from one real meeting and synthetic timelines. On that recording the phantom had a similarity of 0.68 to its real speaker, and a quiet real participant had 0.57, so 0.65 sits closer to the phantom: wrongly merging a real person costs more. Your recordings may need `--threshold` or `--phantom-cosine`.
 - Stereo mode has been tested only on a synthetic call.
 - Overlapping speech is not transcribed as two voices. Each word goes to one speaker, and the JSON flags such words with `overlap`.
-- Mixed Russian and English: defaults and thresholds were tuned with `v3_rnnt`. The [GigaAM v4 MLX model card](https://hf.co/aystream/GigaAM-v4-e2e-rnnt-mlx) lists Russian–English code-switching, so try `--model v4_rnnt` for such recordings. It has not been benchmarked here.
+- Mixed Russian and English speech: the [GigaAM v4 MLX model card](https://hf.co/aystream/GigaAM-v4-e2e-rnnt-mlx) lists Russian–English code-switching, but `v4_rnnt` is not the default here. On the reference recording it agreed with v3 on 88% of words and fixed some misheard Russian words. It also wrote English terms such as PDF or email in Cyrillic or dropped them, and returned one «угу» as "Mm-hmm.", which the backchannel filter does not recognize. Telling which model is more accurate needs a reference transcript.
 - `pyannote-audio` is pinned to 4.2.x because the cached diarization repeats the internals of `SpeakerDiarization.apply` in that version. Run the golden test before upgrading. `gigaam-mlx` is pinned to a commit for the same reason.
 
 ## Licenses
