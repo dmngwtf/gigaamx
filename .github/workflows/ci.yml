@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     # Apple Silicon: тот же arm64, что у пользователей. GPU в раннере нет, но тесты его и не требуют.
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 20
     strategy:
       fail-fast: false
