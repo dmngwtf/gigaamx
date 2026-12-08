@@ -85,6 +85,7 @@
             <button role="menuitem" data-format="md">Markdown · MD</button>
             <button role="menuitem" data-format="srt">Субтитры · SRT</button>
             <button role="menuitem" data-format="json">Данные · JSON</button>
+            <button role="menuitem" data-format="rttm">Разметка · RTTM</button>
           </div>
         </div>
       </div>
@@ -106,6 +107,17 @@
         <h2>Говорящие</h2>
         <ul id="speakers" class="speakers"></ul>
         <div id="merges" class="merges"></div>
+        <p id="edits-line" class="edits-line" hidden>
+          <span id="edits-count"></span>
+          <button id="edits-undo" class="link" type="button">Отменить</button>
+          <button id="edits-reset" class="link" type="button">Сбросить</button>
+        </p>
+        <div class="actions">
+          <button id="match-voices" class="btn" type="button" hidden>Узнать голоса</button>
+        </div>
+
+        <h2 id="summary-title" hidden>Сводка</h2>
+        <ul id="summary" class="summary" hidden></ul>
 
         <h2>Пересчёт</h2>
         <div class="control">
@@ -130,6 +142,16 @@
           <div id="seg-backchannels" class="segmented" role="radiogroup"></div>
         </div>
         <p id="tune-status" class="tune-status" aria-live="polite"></p>
+
+        <h2>Голоса</h2>
+        <div class="control row">
+          <span class="label">Узнавать по голосу</span>
+          <button id="voices" class="switch" type="button" role="switch" aria-checked="false"><span></span></button>
+        </div>
+        <p id="voices-line" class="edits-line" hidden>
+          <span id="voices-count"></span>
+          <button id="voices-forget" class="link danger" type="button">Забыть все</button>
+        </p>
       </aside>
     </div>
 
@@ -140,6 +162,8 @@
 </main>
 
 <div id="drop-overlay" class="drop-overlay" hidden><p>Отпустите, чтобы расшифровать</p></div>
+<div id="move-menu" class="menu floating" role="menu" hidden></div>
+<div id="speaker-menu" class="menu floating" role="menu" hidden></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="/app.js"></script>
 </body>

@@ -7,7 +7,8 @@ import numpy as np
 import pytest
 
 from gigaamx import confidence, edits, hint, summary
-from gigaamx.llm import check_suggestions, compact, parse_compact, regex_names, transfer
+from gigaamx.llm import compact, parse_compact, transfer
+from gigaamx.names import find_names, resolve_names
 from gigaamx.types import Aside, Turn, Utterance, Word
 from gigaamx.voices import VoiceStore
 
@@ -117,6 +118,13 @@ def test_edit_merge_then_move_in_order():
     assert changed == 1
 
 
+def test_edit_move_only_from_one_speaker():
+    words = _words()
+    _, changed = edits.apply(words, [], [{"op": "move", "start": 0.0, "end": 1.9, "to": "C", "from": "B"}])
+    assert [w.speaker for w in words] == ["A", "A", "C", "C"]  # слова A в том же отрезке не тронуты
+    assert changed == 2
+
+
 def test_edit_validation():
     with pytest.raises(ValueError, match="move"):
         edits.validate({"op": "move", "start": 2, "end": 1, "to": "A"})
@@ -176,35 +184,65 @@ def test_summary_interruptions_backchannels_longest():
     assert s.longest == {"speaker": "A", "start": 7.0, "seconds": 5.0}
     assert s.shares["A"] == pytest.approx(8.2 / 11.5, abs=1e-3)
     text = "\n".join(summary.format_summary(s))
-    assert "Перебивания: B → A 1" in text
+    assert "Перебивания: B → A: 1" in text
     assert "Самый длинный монолог: A, 5 с" in text
 
 
 # ---------- LLM: разбор ответа и проверка цитат (без модели) ----------
 
 
+def _u(spk, start, text):
+    words = [Word(t, start + 0.3 * k, start + 0.3 * k + 0.25) for k, t in enumerate(text.split())]
+    return Utterance(spk, start, start + 0.3 * len(words), words)
+
+
 def _dialog():
     return [
-        Utterance("Спикер 1", 0.0, 2.0, [Word("Борис,", 0.0, 0.5), Word("что", 0.6, 0.8), Word("скажешь?", 0.9, 1.5)]),
-        Utterance("Спикер 2", 2.0, 4.0, [Word("Я", 2.0, 2.2), Word("согласен.", 2.3, 3.0)]),
-        Utterance("Спикер 1", 4.0, 6.0, [Word("Вчера", 4.0, 4.4), Word("Юля", 4.5, 4.8), Word("звонила.", 4.9, 5.5)]),
+        _u("Спикер 1", 0.0, "Алло. Что, Борис, как дела? Да нормально."),  # ответ склеился в ту же реплику
+        _u("Спикер 2", 5.0, "Я без понятия, Вера, нету."),
+        _u("Спикер 1", 9.0, "Вчера Юля звонила."),
+        _u("Спикер 2", 12.0, "Ну давай."),
     ]
 
 
-def test_check_suggestions_requires_real_quote():
+def test_resolve_names_gives_address_to_the_other_speaker():
     utts = _dialog()
-    raw = [
-        {"speaker": "Спикер 2", "name": "Борис", "quote": "Борис, что скажешь?"},
-        {"speaker": "Спикер 1", "name": "Юля", "quote": "Юля звонила"},  # упоминание третьего лица от себя
-        {"speaker": "Спикер 1", "name": "Анна", "quote": "Анна, привет"},  # цитаты нет в тексте
+    evidence = [
+        {"name": "Борис", "quote": "Что, Борис, как дела?", "kind": "обращение"},
+        {"name": "Вера", "quote": "без понятия, Вера", "kind": "обращение"},
+        {"name": "Анна", "quote": "Анна, привет", "kind": "обращение"},  # цитаты нет в тексте
+        {"name": "Олег", "quote": "Вчера Юля звонила", "kind": "обращение"},  # имени нет в цитате
     ]
-    got = check_suggestions(raw, utts)
-    assert [(s.speaker, s.name, s.quote_speaker) for s in got] == [("Спикер 2", "Борис", "Спикер 1")]
+    got = resolve_names(evidence, utts)
+    assert [(s.speaker, s.name, s.quote_speaker) for s in got] == [
+        ("Спикер 2", "Борис", "Спикер 1"),
+        ("Спикер 1", "Вера", "Спикер 2"),
+    ]
 
 
-def test_regex_names_baseline():
-    got = regex_names(_dialog())
-    assert [(s.speaker, s.name) for s in got] == [("Спикер 2", "Борис")]
+def test_resolve_names_introduction_and_votes():
+    utts = [_u("Спикер 1", 0.0, "Здравствуйте, меня зовут Анна."), _u("Спикер 2", 3.0, "Добрый день.")]
+    got = resolve_names([{"name": "Анна", "quote": "меня зовут Анна", "kind": "представление"}], utts)
+    assert [(s.speaker, s.name) for s in got] == [("Спикер 1", "Анна")]
+
+
+def test_find_names_by_rules():
+    got = find_names(_dialog())
+    assert [(s.speaker, s.name) for s in got] == [("Спикер 2", "Борис"), ("Спикер 1", "Вера")]
+    assert [s.quote for s in got] == ["Что, Борис, как дела?", "Я без понятия, Вера, нету."]
+    # тире разделяет реплики, «это …» посреди фразы — не представление
+    noise = [
+        _u("Спикер 1", 0.0, "Что делаешь? — Кушаю. Там, это Россия. Франция, Израиль, Турция."),
+        _u("Спикер 2", 4.0, "Ага."),
+    ]
+    assert find_names(noise) == []
+
+
+def test_parse_json_list_survives_truncation():
+    from gigaamx.llm import _parse_json_list
+
+    text = '```json\n[\n {"name": "Борис", "quote": "Что, Борис", "kind": "обращение"},\n {"name": "Са'
+    assert _parse_json_list(text) == [{"name": "Борис", "quote": "Что, Борис", "kind": "обращение"}]
 
 
 def test_compact_parse_and_transfer():
@@ -217,3 +255,16 @@ def test_compact_parse_and_transfer():
     assert labels == [1, 1, 1, 2]
     # модель потеряла слово: остальные метки переносятся, потерянное остаётся без метки
     assert transfer([w.text for w in words], parse_compact("<spk:1> привет <spk:2> дела хорошо")) == [1, None, 2, 2]
+
+
+def test_relabel_survives_renumbering():
+    from gigaamx.llm import relabel
+
+    class Fake:
+        def chat(self, system, user, max_tokens):
+            # модель назвала говорящих наоборот и перенесла «дела» к первому по смыслу
+            return "<spk:2> привет как дела <spk:1> хорошо"
+
+    words = [Word("привет", 0, 1, "B"), Word("как", 1, 2, "B"), Word("дела", 2, 3, "A"), Word("хорошо", 3, 4, "A")]
+    assert relabel(Fake(), words) == 1
+    assert [w.speaker for w in words] == ["B", "B", "B", "A"]

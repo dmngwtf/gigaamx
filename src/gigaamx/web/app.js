@@ -16,6 +16,7 @@ const state = {
   matchIndex: 0,
   playingIndex: -1,
   tuning: false,
+  voices: { enabled: false, profiles: [] },
 };
 
 // ---------- утилиты ----------
@@ -256,16 +257,39 @@ function renderPhases() {
 
 // ---------- лента ----------
 
-function highlight(text) {
-  if (!state.query) return esc(text);
+let matchSeq = 0;
+function matchRanges(text) {
+  if (!state.query) return [];
   const re = new RegExp(state.query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-  let out = "", last = 0;
-  for (const m of text.matchAll(re)) {
-    out += esc(text.slice(last, m.index)) + `<mark>${esc(m[0])}</mark>`;
-    last = m.index + m[0].length;
-  }
-  return out + esc(text.slice(last));
+  return [...text.matchAll(re)].map((m) => [m.index, m.index + m[0].length, matchSeq++]);
 }
+
+// кусок общей строки с позиции offset: <mark> там, где он пересекается с найденным
+function marked(text, offset, ranges) {
+  let out = "", pos = 0;
+  for (const [a, b, id] of ranges) {
+    const s = Math.max(a - offset, pos), e = Math.min(b - offset, text.length);
+    if (e <= s) continue;
+    out += esc(text.slice(pos, s)) + `<mark data-m="${id}">${esc(text.slice(s, e))}</mark>`;
+    pos = e;
+  }
+  return out + esc(text.slice(pos));
+}
+
+function partHTML(p) {
+  if (p.aside) return `<span class="aside">(${esc(nameOf(p.aside))}: ${marked(p.t, 0, matchRanges(p.t))})</span>`;
+  const ranges = matchRanges(p.w.map((w) => w[0]).join(" "));
+  const doubt = state.job.transcript.doubt ?? 0;
+  let offset = 0;
+  return p.w.map(([t, s, e, c]) => {
+    const cls = c != null && c < doubt ? "w doubt" : "w";
+    const html = `<span class="${cls}" data-s="${s}" data-e="${e}">${marked(t, offset, ranges)}</span>`;
+    offset += t.length + 1;
+    return html;
+  }).join(" ");
+}
+
+const editable = () => Boolean(state.job?.transcript?.report?.labels) && !state.job.settings.stereo_split;
 
 function renderFeed() {
   const t = state.job.transcript;
@@ -274,27 +298,26 @@ function renderFeed() {
     feed.innerHTML = `<p class="feed-empty">В записи не нашлось речи.</p>`;
     return;
   }
-  feed.innerHTML = t.utterances.map((u, i) => {
-    const text = u.parts.map((p) => p.aside
-      ? `<span class="aside">(${esc(nameOf(p.aside))}: ${highlight(p.t)})</span>`
-      : highlight(p.t)).join(" ");
-    return `<div class="utt${i === state.playingIndex ? " playing" : ""}" data-i="${i}">
+  matchSeq = 0;
+  feed.classList.toggle("editable", editable());
+  feed.innerHTML = t.utterances.map((u, i) => `<div class="utt${i === state.playingIndex ? " playing" : ""}" data-i="${i}">
       <button class="time" type="button" data-t="${u.start}">${fmtClock(u.start)}</button>
-      <div class="who" style="color:${colorOf(u.speaker)}">${esc(nameOf(u.speaker))}</div>
-      <div class="text">${text}</div></div>`;
-  }).join("");
+      <button class="who" type="button" style="color:${colorOf(u.speaker)}"${editable() ? "" : " disabled"}>${esc(nameOf(u.speaker))}</button>
+      <div class="text">${u.parts.map(partHTML).join(" ")}</div></div>`).join("");
   updateMatches(false);
 }
 
 function updateMatches(scroll = true) {
   const marks = [...document.querySelectorAll("#feed mark")];
+  const ids = [...new Set(marks.map((m) => m.dataset.m))];
   const count = $("#search-count");
   if (!state.query) { count.textContent = ""; return; }
-  if (!marks.length) { count.textContent = "нет"; return; }
-  state.matchIndex = ((state.matchIndex % marks.length) + marks.length) % marks.length;
-  marks.forEach((m, i) => m.classList.toggle("current", i === state.matchIndex));
-  count.textContent = `${state.matchIndex + 1} из ${marks.length}`;
-  if (scroll) marks[state.matchIndex].scrollIntoView({ block: "center", behavior: "smooth" });
+  if (!ids.length) { count.textContent = "нет"; return; }
+  state.matchIndex = ((state.matchIndex % ids.length) + ids.length) % ids.length;
+  const cur = ids[state.matchIndex];
+  marks.forEach((m) => m.classList.toggle("current", m.dataset.m === cur));
+  count.textContent = `${state.matchIndex + 1} из ${ids.length}`;
+  if (scroll) marks.find((m) => m.dataset.m === cur).scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
 $("#search").addEventListener("input", (e) => {
@@ -315,13 +338,144 @@ $("#search").addEventListener("keydown", (e) => {
   }
 });
 
+function seek(t) {
+  const audio = $("#audio");
+  audio.currentTime = Number(t);
+  audio.play().catch(() => {});
+}
+
 $("#feed").addEventListener("click", (e) => {
   const b = e.target.closest(".time");
-  if (!b) return;
-  const audio = $("#audio");
-  audio.currentTime = Number(b.dataset.t);
-  audio.play().catch(() => {});
+  if (b) return seek(b.dataset.t);
+  if (!editable()) return;
+  const utts = state.job.transcript.utterances;
+  const who = e.target.closest(".who");
+  if (who) {
+    const u = utts[Number(who.closest(".utt").dataset.i)];
+    openMoveMenu({ start: u.start, end: u.end, from: u.speaker, title: "Чья реплика?" }, who.getBoundingClientRect());
+    return;
+  }
+  const w = e.target.closest(".w.doubt");
+  if (!w || !window.getSelection().isCollapsed) return;
+  // сомнительные слова подряд — одним куском
+  let a = w, z = w;
+  while (a.previousElementSibling?.classList.contains("doubt")) a = a.previousElementSibling;
+  while (z.nextElementSibling?.classList.contains("doubt")) z = z.nextElementSibling;
+  const range = document.createRange();
+  range.setStartBefore(a);
+  range.setEndAfter(z);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  const u = utts[Number(w.closest(".utt").dataset.i)];
+  openMoveMenu({ start: Number(a.dataset.s), end: Number(z.dataset.e), from: u.speaker, title: "Чьи слова?" }, range.getBoundingClientRect());
 });
+
+$("#feed").addEventListener("mouseup", () => {
+  if (!editable()) return;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  const words = [...document.querySelectorAll("#feed .w")].filter((w) => sel.containsNode(w, true));
+  if (!words.length) return;
+  const utts = new Set(words.map((w) => w.closest(".utt").dataset.i));
+  const u = utts.size === 1 ? state.job.transcript.utterances[Number([...utts][0])] : null;
+  openMoveMenu(
+    { start: Number(words[0].dataset.s), end: Number(words.at(-1).dataset.e), from: u?.speaker, title: "Чьи слова?" },
+    sel.getRangeAt(0).getBoundingClientRect(),
+  );
+});
+
+// ---------- правки: перенос, слияние, отмена ----------
+
+const moveMenu = $("#move-menu"), speakerMenu = $("#speaker-menu");
+let moveTarget = null;
+
+const editsOf = () => state.job?.settings?.edits || [];
+const rawLabel = (label) => state.job.transcript.report.labels?.[label] || label;
+
+function newLabel() {
+  const used = [...Object.values(state.job.transcript.report.labels || {}), ...editsOf().map((e) => e.to || "")]
+    .filter((x) => x.startsWith("NEW_"))
+    .map((x) => Number(x.slice(4)));
+  return `NEW_${Math.max(0, ...used) + 1}`;
+}
+
+function place(menu, rect) {
+  menu.hidden = false;
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  const x = Math.min(rect.left, window.innerWidth - w - 8);
+  const y = rect.bottom + 6 + h > window.innerHeight ? rect.top - h - 6 : rect.bottom + 6;
+  menu.style.left = `${Math.max(8, x)}px`;
+  menu.style.top = `${Math.max(8, y)}px`;
+  menu.querySelector("button")?.focus({ preventScroll: true });
+}
+
+function closeMenus() {
+  moveMenu.hidden = true;
+  speakerMenu.hidden = true;
+}
+
+function speakerItem(label, attr) {
+  return `<button role="menuitem" ${attr}="${esc(label)}"><span class="dot" style="background:${colorOf(label)}"></span>${esc(nameOf(label))}</button>`;
+}
+
+function openMoveMenu(target, rect) {
+  closeMenus();
+  moveTarget = target;
+  const others = speakerOrder().filter((l) => l !== target.from);
+  moveMenu.innerHTML = `<p class="menu-title">${esc(target.title)}</p>`
+    + others.map((l) => speakerItem(l, "data-to")).join("")
+    + `<button role="menuitem" data-to="">Новый говорящий</button>`;
+  place(moveMenu, rect);
+}
+
+moveMenu.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-to]");
+  if (!b) return;
+  const edit = { op: "move", start: moveTarget.start, end: moveTarget.end, to: b.dataset.to ? rawLabel(b.dataset.to) : newLabel() };
+  if (moveTarget.from) edit.from = rawLabel(moveTarget.from);
+  closeMenus();
+  window.getSelection().removeAllRanges();
+  saveEdits([...editsOf(), edit]);
+});
+
+function openSpeakerMenu(label, rect) {
+  closeMenus();
+  const items = [];
+  if (editable()) {
+    const others = speakerOrder().filter((l) => l !== label);
+    if (others.length) items.push(`<p class="menu-title">Слить с</p>`, ...others.map((l) => speakerItem(l, "data-merge")));
+  }
+  if (state.voices.enabled && (state.job.names || {})[label]) {
+    if (items.length) items.push("<hr>");
+    items.push(`<button role="menuitem" data-remember>Запомнить голос</button>`);
+  }
+  if (!items.length) return;
+  speakerMenu.dataset.label = label;
+  speakerMenu.innerHTML = items.join("");
+  place(speakerMenu, rect);
+}
+
+speakerMenu.addEventListener("click", (e) => {
+  const label = speakerMenu.dataset.label;
+  const merge = e.target.closest("[data-merge]");
+  const remember = e.target.closest("[data-remember]");
+  if (!merge && !remember) return;
+  closeMenus();
+  if (merge) saveEdits([...editsOf(), { op: "merge", source: rawLabel(label), target: rawLabel(merge.dataset.merge) }]);
+  else rememberVoice(label);
+});
+
+document.addEventListener("mousedown", (e) => {
+  if (!moveMenu.contains(e.target) && !speakerMenu.contains(e.target)) closeMenus();
+});
+$("#feed").addEventListener("scroll", closeMenus, { passive: true });
+
+function saveEdits(edits) {
+  return recompute(() => api("PUT", `/api/jobs/${state.job.id}/edits`, { edits }));
+}
+$("#edits-undo").addEventListener("click", () => saveEdits(editsOf().slice(0, -1)));
+$("#edits-reset").addEventListener("click", () => saveEdits([]));
 
 $("#audio").addEventListener("timeupdate", () => {
   const utts = state.job?.transcript?.utterances;
@@ -342,15 +496,35 @@ $("#audio").addEventListener("error", () => { $("#player").hidden = true; });
 
 // ---------- спикеры и пересчёт ----------
 
+function suggestionsFor(label) {
+  if ((state.job.names || {})[label]) return [];
+  const r = state.job.transcript.report || {};
+  const out = (r.voice_matches || []).filter((m) => m.speaker === label).map((m) => ({ name: m.name }));
+  for (const x of r.name_suggestions || []) {
+    if (x.speaker === label && !out.some((o) => o.name === x.name)) out.push(x);
+  }
+  return out;
+}
+
 function renderInspector() {
   const job = state.job, t = job.transcript;
-  $("#speakers").innerHTML = t.speakers.map((s) => `
-    <li class="speaker">
+  $("#speakers").innerHTML = t.speakers.map((s) => {
+    const sug = suggestionsFor(s.label).map((x) => `<div class="suggest">
+        <button class="accept" type="button" data-name="${esc(x.name)}" aria-label="Назвать: ${esc(x.name)}">${esc(x.name)}</button>
+        ${x.quote
+          ? `<button class="evidence" type="button" data-t="${x.start}" title="${esc(x.quote)}">«${esc(x.quote)}»</button>`
+          : `<span class="evidence">по голосу</span>`}
+      </div>`).join("");
+    return `
+    <li class="speaker" data-label="${esc(s.label)}">
       <span class="dot" style="background:${colorOf(s.label)}"></span>
       <input value="${esc(nameOf(s.label))}" data-label="${esc(s.label)}" aria-label="Имя: ${esc(s.label)}" spellcheck="false">
       <span class="share">${Math.round(s.share * 100)}%</span>
+      <button class="more" type="button" aria-haspopup="menu" aria-label="Действия: ${esc(nameOf(s.label))}"${editable() || state.voices.enabled ? "" : " hidden"}>⋯</button>
       <span class="meter"><span style="width:${(s.share * 100).toFixed(1)}%;background:${colorOf(s.label)}"></span></span>
-    </li>`).join("");
+      ${sug}
+    </li>`;
+  }).join("");
 
   const r = t.report || {};
   const notes = [];
@@ -364,14 +538,44 @@ function renderInspector() {
   for (const n of r.notes || []) notes.push(n);
   $("#merges").innerHTML = notes.map((n) => `<p>${esc(n)}</p>`).join("");
 
+  const edits = editsOf();
+  $("#edits-line").hidden = !edits.length;
+  $("#edits-count").textContent = `Правок: ${edits.length}`;
+
+  $("#match-voices").hidden = !(state.voices.enabled && state.voices.profiles.length && !(r.voice_matches || []).length && !job.settings.stereo_split);
+
+  renderSummary(r.summary);
+
   const s = job.settings;
-  segmented($("#seg-speakers"), SPEAKER_CHOICES, s.num_speakers ?? null, (v) => tune({ num_speakers: v }));
+  const hint = job.settings.stereo_split ? null : r.speaker_hint;
+  const mark = (v) => (v == null || !hint ? "" : v === hint.likely ? "likely" : v === hint.possible ? "possible" : "");
+  segmented($("#seg-speakers"), SPEAKER_CHOICES, s.num_speakers ?? null, (v) => tune({ num_speakers: v }), mark);
   segmented($("#seg-backchannels"), BACKCHANNELS, s.backchannels, (v) => tune({ backchannels: v }));
   $("#preset").value = s.preset;
   $("#stereo").setAttribute("aria-checked", String(Boolean(s.stereo_split)));
+  renderVoices();
 }
 
-function segmented(el, choices, value, onPick) {
+function renderSummary(sum) {
+  const items = [];
+  const pair = (x) => `${esc(nameOf(x.who))} → ${esc(nameOf(x.whom))}: ${x.count}`;
+  if (sum?.interruptions?.length) items.push(`<li><span class="k">Перебивания:</span> ${sum.interruptions.slice(0, 2).map(pair).join("; ")}</li>`);
+  if (sum?.backchannels?.length) items.push(`<li><span class="k">Поддакивания:</span> ${sum.backchannels.slice(0, 2).map(pair).join("; ")}</li>`);
+  if (sum?.longest && sum.longest.seconds >= 30) {
+    const l = sum.longest;
+    items.push(`<li><span class="k">Самый длинный монолог:</span> ${esc(nameOf(l.speaker))}, <button type="button" data-t="${l.start}">${fmtDuration(l.seconds)} с ${fmtClock(l.start)}</button></li>`);
+  }
+  $("#summary").innerHTML = items.join("");
+  $("#summary").hidden = $("#summary-title").hidden = !items.length;
+}
+$("#summary").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-t]");
+  if (b) seek(b.dataset.t);
+});
+
+const HINT_TITLE = { likely: "по голосам скорее всего", possible: "по голосам возможно" };
+
+function segmented(el, choices, value, onPick, mark = () => "") {
   el.innerHTML = "";
   for (const [v, label] of choices) {
     const b = document.createElement("button");
@@ -379,12 +583,31 @@ function segmented(el, choices, value, onPick) {
     b.setAttribute("role", "radio");
     b.setAttribute("aria-checked", String(v === value));
     b.textContent = label;
+    const hint = mark(v);
+    if (hint) {
+      b.dataset.hint = hint;
+      b.title = HINT_TITLE[hint];
+      b.setAttribute("aria-label", `${label}, ${HINT_TITLE[hint]}`);
+    }
     b.onclick = () => { if (v !== value) onPick(v); };
     el.append(b);
   }
 }
 
 $("#speakers").addEventListener("change", (e) => saveName(e.target));
+$("#speakers").addEventListener("click", (e) => {
+  const li = e.target.closest(".speaker");
+  if (!li) return;
+  const accept = e.target.closest(".accept");
+  const evidence = e.target.closest("button.evidence");
+  const more = e.target.closest(".more");
+  if (accept) {
+    const input = li.querySelector("input");
+    input.value = accept.dataset.name;
+    saveName(input);
+  } else if (evidence) seek(evidence.dataset.t);
+  else if (more) openSpeakerMenu(li.dataset.label, more.getBoundingClientRect());
+});
 $("#speakers").addEventListener("keydown", (e) => {
   if (e.key === "Enter") e.target.blur();
   if (e.key === "Escape") { e.target.value = nameOf(e.target.dataset.label); e.target.blur(); }
@@ -405,32 +628,99 @@ async function saveName(input) {
 $("#preset").addEventListener("change", (e) => tune({ preset: e.target.value }));
 $("#stereo").addEventListener("click", () => tune({ stereo_split: !state.job.settings.stereo_split }));
 
-async function tune(change) {
-  if (state.tuning || !state.job) return;
+async function recompute(request) {
+  if (state.tuning || !state.job) return null;
   const id = state.job.id;
-  const settings = { ...state.job.settings, ...change };
   const status = $("#tune-status");
   state.tuning = true;
   document.querySelector(".inspector").classList.add("busy");
   status.className = "tune-status";
   status.textContent = "Пересчитываем…";
   try {
-    const view = await api("POST", `/api/jobs/${id}/tune`, settings);
-    if (state.selected !== id) return;
+    const view = await request();
+    if (state.selected !== id) return null;
     state.job = view;
     upsertJob(view);
     renderHistory();
     renderJob();
-    status.textContent = `Пересчитано за ${num(view.tuned_in)} с`;
+    status.textContent = view.tuned_in < 0.1 ? "Пересчитано" : `Пересчитано за ${num(view.tuned_in)} с`;
+    return view;
   } catch (err) {
     status.className = "tune-status err";
     status.textContent = err.message;
     renderInspector();
+    return null;
   } finally {
     state.tuning = false;
     document.querySelector(".inspector").classList.remove("busy");
   }
 }
+
+async function tune(change) {
+  if (!state.job) return;
+  const before = { ...state.job.settings };
+  const settings = { ...before, ...change };
+  delete settings.edits;
+  const view = await recompute(() => api("POST", `/api/jobs/${state.job.id}/tune`, settings));
+  if (view?.edits_dropped) {
+    toast(`Правки сброшены: ${view.edits_dropped}`, {
+      label: "Вернуть",
+      run: async () => {
+        const { edits, ...old } = before;
+        if (await recompute(() => api("POST", `/api/jobs/${state.job.id}/tune`, old))) saveEdits(edits);
+      },
+    });
+  }
+}
+
+// ---------- голоса ----------
+
+async function loadVoices() {
+  try { state.voices = await api("GET", "/api/voices"); } catch { /* окно работает и без голосов */ }
+}
+
+function renderVoices() {
+  const v = state.voices;
+  $("#voices").setAttribute("aria-checked", String(v.enabled));
+  $("#voices-line").hidden = !v.profiles.length;
+  const n = v.profiles.length;
+  $("#voices-count").textContent = `Сохранено ${n} ${plural(n, "голос", "голоса", "голосов")}`;
+}
+
+$("#voices").addEventListener("click", async () => {
+  try {
+    state.voices = await api("PUT", "/api/voices", { enabled: !state.voices.enabled });
+    renderInspector();
+  } catch (err) { toast(err.message); }
+});
+
+$("#voices-forget").addEventListener("click", async (e) => {
+  const b = e.target;
+  if (!b.classList.contains("confirm")) {
+    b.classList.add("confirm");
+    b.textContent = "Точно забыть?";
+    setTimeout(() => { b.classList.remove("confirm"); b.textContent = "Забыть все"; }, 4000);
+    return;
+  }
+  try {
+    state.voices = await api("DELETE", "/api/voices");
+    toast("Голоса удалены");
+    renderInspector();
+  } catch (err) { toast(err.message); }
+});
+
+async function rememberVoice(label) {
+  try {
+    state.voices = await api("POST", `/api/jobs/${state.job.id}/voices`, { speaker: label, name: nameOf(label) });
+    toast(`Голос «${nameOf(label)}» сохранён на этом Mac`);
+    renderInspector();
+  } catch (err) { toast(err.message); }
+}
+
+$("#match-voices").addEventListener("click", async () => {
+  const view = await recompute(() => api("POST", `/api/jobs/${state.job.id}/voices/match`));
+  if (view && !(view.transcript.report.voice_matches || []).length) toast("Знакомых голосов нет");
+});
 
 // ---------- копирование и экспорт ----------
 
@@ -685,6 +975,7 @@ document.addEventListener("keydown", (e) => {
     else a.pause();
   } else if (e.key === "Escape") {
     exportMenu.hidden = true;
+    closeMenus();
   }
 });
 
@@ -692,7 +983,7 @@ document.addEventListener("keydown", (e) => {
 
 (async function init() {
   try {
-    await Promise.all([loadEnv(), loadJobs()]);
+    await Promise.all([loadEnv(), loadJobs(), loadVoices()]);
   } catch (err) {
     toast(err.message);
   }

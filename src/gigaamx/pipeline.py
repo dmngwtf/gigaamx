@@ -285,6 +285,7 @@ class Transcriber:
             )
             names = align.rename_speakers(utts, cfg.names)
             _relabel_rest(names, words, exclusive)
+            report.labels = {shown: raw for raw, shown in names.items()}
             extra["raw_turns"] = list(diar.turns)
             extra["overlap_turns"] = [Turn(t.start, t.end, names.get(t.speaker, t.speaker)) for t in regular]
             extra["centroids"] = {names[r]: c for r, c in diar.centroids.items() if r in names}
@@ -298,6 +299,7 @@ class Transcriber:
 
     def _finish(self, report: Report, utts, words, turns, extra: dict) -> None:
         """Общее для обоих режимов: узнавание голосов и сводка встречи."""
+        from .names import find_names
         from .summary import summarize
 
         cfg = self.config
@@ -306,6 +308,7 @@ class Transcriber:
 
             report.voice_matches = [{"speaker": spk, **m} for spk, m in VoiceStore().match(extra["centroids"]).items()]
         report.summary = summarize(utts, words, turns, extra.get("overlap_turns")).to_dict()
+        report.name_suggestions = [s.to_dict() for s in find_names(utts)]
 
     # ---------- стерео: канал = говорящий ----------
 

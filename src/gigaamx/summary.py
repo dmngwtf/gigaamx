@@ -45,14 +45,14 @@ def speech_turns(words: list[Word], max_gap: float = 0.5) -> list[Turn]:
     return sorted(out, key=lambda t: (t.start, t.end))
 
 
-def interruptions(
+def interruption_events(
     turns: list[Turn],
     min_overlap: float = 0.3,
     yield_after: float = 1.5,
     ignore: set[tuple[float, float]] = frozenset(),
-) -> Counter:
-    """(кто перебил, кого) → сколько раз. turns — с наложениями (по одному списку на всех)."""
-    out: Counter = Counter()
+) -> list[tuple[float, str, str]]:
+    """(когда, кто перебил, кого). turns — с наложениями (по одному списку на всех)."""
+    out = []
     for b in turns:
         if (b.start, b.end) in ignore:
             continue
@@ -64,9 +64,19 @@ def interruptions(
                 and min(a.end, b.end) - b.start >= min_overlap
                 and a.end - b.start <= yield_after
             ):
-                out[(b.speaker, a.speaker)] += 1
+                out.append((b.start, b.speaker, a.speaker))
                 break
     return out
+
+
+def interruptions(
+    turns: list[Turn],
+    min_overlap: float = 0.3,
+    yield_after: float = 1.5,
+    ignore: set[tuple[float, float]] = frozenset(),
+) -> Counter:
+    """(кто перебил, кого) → сколько раз."""
+    return Counter((who, whom) for _, who, whom in interruption_events(turns, min_overlap, yield_after, ignore))
 
 
 def summarize(
@@ -114,11 +124,11 @@ def format_summary(s: Summary, top: int = 3) -> list[str]:
     lines = ["Доля речи: " + ", ".join(f"{k} {num(v * 100)}%" for k, v in s.shares.items())]
     if s.interruptions:
         lines.append(
-            "Перебивания: " + ", ".join(f"{x['who']} → {x['whom']} {x['count']}" for x in s.interruptions[:top])
+            "Перебивания: " + "; ".join(f"{x['who']} → {x['whom']}: {x['count']}" for x in s.interruptions[:top])
         )
     if s.backchannels:
         lines.append(
-            "Поддакивания: " + ", ".join(f"{x['who']} → {x['whom']} {x['count']}" for x in s.backchannels[:top])
+            "Поддакивания: " + "; ".join(f"{x['who']} → {x['whom']}: {x['count']}" for x in s.backchannels[:top])
         )
     if s.longest:
         m, sec = divmod(int(s.longest["seconds"]), 60)

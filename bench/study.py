@@ -4,6 +4,9 @@ uv run python -m bench.study phantom     # косинус фантомов и ж
 uv run python -m bench.study hint        # окно порогов для подсказки числа говорящих
 uv run python -m bench.study confidence  # логистическая калибровка уверенности в говорящем
 uv run python -m bench.study profiles    # порог узнавания голоса между записями
+uv run python -m bench.study summary      # сводка встречи против эталона
+uv run python -m bench.study names cloud:<id>     # имена: регулярки против LLM (облако — только эталон)
+uv run python -m bench.study relabel cloud:<id>   # правка меток LLM (DiarizationLM без дообучения)
 
 Пишет bench/results/study-<имя>.json. Test здесь не читается.
 """
@@ -321,12 +324,26 @@ def main(argv=None) -> int:
 
     _quiet_libraries()
     name = (argv or sys.argv[1:] or ["phantom"])[0]
-    fn = {"phantom": study_phantom, "hint": study_hint, "confidence": study_confidence}[name]
-    res = fn()
+    from .llm_study import study_names, study_relabel
+    from .product_study import study_profiles, study_summary
+
+    fn = {
+        "phantom": study_phantom,
+        "hint": study_hint,
+        "confidence": study_confidence,
+        "names": study_names,
+        "relabel": study_relabel,
+        "summary": study_summary,
+        "profiles": study_profiles,
+    }[name]
+    res = fn(*(argv or sys.argv[1:])[1:])
     RESULTS.mkdir(exist_ok=True)
     path = RESULTS / f"study-{name}.json"
     path.write_text(json.dumps(res, ensure_ascii=False, indent=1, default=float) + "\n", encoding="utf-8")
     summary = {k: v for k, v in res.items() if k not in ("cases", "rows", "grid", "reliability")}
+    for key in ("methods", "models"):
+        if key in summary:
+            summary[key] = {m: {k: x for k, x in v.items() if k != "rows"} for m, v in res[key].items()}
     print(json.dumps(summary, ensure_ascii=False, indent=1, default=float))
     return 0
 

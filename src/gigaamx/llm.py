@@ -1,29 +1,26 @@
-"""Локальная LLM через mlx-lm (pip install "gigaamx[llm]"): имена говорящих и правка меток по тексту.
+"""LLM для экспериментов эталона (pip install "gigaamx[llm]" для локальной mlx-lm): имена и правка меток.
 
-1. Имена. Модель читает диалог и предлагает, как зовут говорящих, по обращениям («Борис, что
-   скажешь?» → имя того, кто ответил) и представлениям («меня зовут Анна»). Каждое предложение
-   сопровождается дословной цитатой. Цитата проверяется: она должна быть в тексте, имя — в цитате.
-   Имя применяется только после подтверждения пользователем.
-2. Правка меток в духе DiarizationLM (Wang et al., 2024) без дообучения: модель получает кусок
-   диалога в виде «<spk:1> слова <spk:2> слова» и возвращает его с исправленными метками; метки
-   переносятся на исходные слова выравниванием (TPST), поэтому текст не меняется. По умолчанию
-   выключено: включается, только если улучшает cpWER на test (см. docs/report.md).
-
-Только локальные модели: веса лежат в <models>/llm/<имя>, сеть нужна один раз для скачивания.
+В продукт не входит: на dev-части эталона ни одна из проверенных моделей не дала прироста (docs/report.md).
+1. Имена. Модель находит обращения и представления с цитатой; кому принадлежит имя, решает
+   gigaamx.names.resolve_names — то же правило, что у поиска имён без LLM.
+2. Правка меток в духе DiarizationLM (Wang et al., 2024) без дообучения: кусок диалога в виде
+   «<spk:1> слова <spk:2> слова» → исправленные метки, перенос на исходные слова выравниванием (TPST).
+   Ухудшает cpWER на dev, поэтому только в эталоне.
+Объект llm — LocalLLM (веса в <models>/llm/<имя>) или облачный bench.cloud_llm.CloudLLM: нужен метод chat().
 """
 
 from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from collections import Counter
 from pathlib import Path
 
+from .names import NameSuggestion, resolve_names
 from .types import Utterance, Word
 
-# Выбор по эталону имён и памяти (docs/report.md, раздел «Локальная LLM»).
+# лучшая из локальных кандидатов на dev (bench/results/study-names-local.json)
 DEFAULT_MODEL = "mlx-community/Qwen3-4B-Instruct-2507-4bit"
-NAME_RE = re.compile(r"^[А-ЯЁA-Z][а-яёa-z]+(?:-[А-ЯЁA-Z][а-яёa-z]+)?$")
 
 
 def model_dir(models_dir: Path, repo: str = DEFAULT_MODEL) -> Path:
@@ -57,32 +54,24 @@ class LocalLLM:
         from mlx_lm.sample_utils import make_sampler
 
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-        prompt = self.tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
-        return generate(self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens, sampler=make_sampler(0.0))
+        # enable_thinking=False выключает рассуждения у шаблонов Qwen3; остальные шаблоны его игнорируют
+        prompt = self.tokenizer.apply_chat_template(
+            messages, add_generation_prompt=True, tokenize=False, enable_thinking=False
+        )
+        out = generate(self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens, sampler=make_sampler(0.0))
+        return re.sub(r"<think>.*?(</think>|$)", "", out, flags=re.S).strip()
 
 
 # ---------- имена ----------
 
 
-@dataclass
-class NameSuggestion:
-    speaker: str
-    name: str
-    quote: str
-    quote_speaker: str  # кто произнёс цитату
-    start: float  # время реплики с цитатой
-
-    def to_dict(self) -> dict:
-        return dict(self.__dict__)
-
-
 NAMES_SYSTEM = (
-    "Ты помогаешь подписать расшифровку разговора. Говорящие обозначены «Спикер N». "
-    "Найди, как зовут говорящих, только по прямым свидетельствам в тексте: обращение по имени "
-    "(тогда имя принадлежит тому, к кому обращаются, обычно он отвечает следующим) или представление "
-    "(«меня зовут…», «это Анна»). Не угадывай. Ответь только JSON-массивом объектов "
-    '{"speaker": "Спикер N", "name": "Имя", "quote": "дословная цитата из текста с именем"}. '
-    "Если свидетельств нет — пустой массив []."
+    "Ты помогаешь подписать расшифровку разговора. Найди места, где кого-то из участников называют по имени: "
+    "обращение к собеседнику («Борис, как дела?», «я не знаю, Вера») или представление («меня зовут Анна», "
+    "«это Олег, здравствуйте»). Пропускай имена людей, о которых только рассказывают, и обращения внутри "
+    "пересказа чужих слов. Не решай, кто из говорящих кто: только найди места. Ответь только JSON-массивом "
+    'объектов {"name": "имя в именительном падеже", "quote": "дословный отрывок из 3–8 слов с именем", '
+    '"kind": "обращение" или "представление"}. Если таких мест нет — [].'
 )
 
 
@@ -90,80 +79,35 @@ def dialogue_lines(utterances: list[Utterance]) -> list[str]:
     return [f"[{u.start:.0f}] {u.speaker}: {u.spoken_text}" for u in utterances if u.spoken_text]
 
 
+def _parse_json_list(text: str) -> list[dict]:
+    """Объекты из ответа модели по одному: ответ, обрезанный лимитом токенов, не теряет найденного."""
+    out = []
+    for m in re.finditer(r"\{[^{}]*\}", text):
+        try:
+            d = json.loads(m.group(0))
+        except json.JSONDecodeError:
+            continue
+        if isinstance(d, dict):
+            out.append(d)
+    return out
+
+
 def _norm(s: str) -> str:
     return re.sub(r"[^\w]+", " ", s.lower().replace("ё", "е")).strip()
 
 
-def _parse_json_list(text: str) -> list[dict]:
-    m = re.search(r"\[.*\]", text, flags=re.S)
-    if not m:
-        return []
-    try:
-        data = json.loads(m.group(0))
-    except json.JSONDecodeError:
-        return []
-    return [d for d in data if isinstance(d, dict)]
-
-
-def check_suggestions(raw: list[dict], utterances: list[Utterance]) -> list[NameSuggestion]:
-    """Оставляет предложения с проверяемой цитатой: она есть в репликах, имя есть в цитате,
-    говорящий существует; одно имя на говорящего (первое по времени)."""
-    speakers = {u.speaker for u in utterances}
-    out: dict[str, NameSuggestion] = {}
-    for d in raw:
-        spk, name, quote = str(d.get("speaker", "")), str(d.get("name", "")).strip(), str(d.get("quote", ""))
-        if spk not in speakers or not NAME_RE.match(name) or len(_norm(quote)) < 3:
-            continue
-        if _norm(name) not in _norm(quote).split():
-            continue
-        where = next((u for u in utterances if _norm(quote) in _norm(u.spoken_text)), None)
-        if where is None:
-            continue
-        if where.speaker == spk and not re.search(r"зовут|меня|это\s", _norm(quote)):
-            continue  # к себе по имени не обращаются: так модель путает адресата
-        if spk not in out and name not in {s.name for s in out.values()}:
-            out[spk] = NameSuggestion(spk, name, quote.strip(), where.speaker, round(where.start, 1))
-    return sorted(out.values(), key=lambda s: s.start)
-
-
 def suggest_names(llm: LocalLLM, utterances: list[Utterance], max_chars: int = 9000) -> list[NameSuggestion]:
     lines = dialogue_lines(utterances)
-    raw: list[dict] = []
+    evidence: list[dict] = []
     chunk: list[str] = []
     for line in [*lines, None]:
         if line is not None and sum(len(x) + 1 for x in chunk) + len(line) < max_chars:
             chunk.append(line)
             continue
         if chunk:
-            raw += _parse_json_list(llm.chat(NAMES_SYSTEM, "\n".join(chunk), max_tokens=400))
+            evidence += _parse_json_list(llm.chat(NAMES_SYSTEM, "\n".join(chunk), max_tokens=800))
         chunk = [line] if line is not None else []
-    return check_suggestions(raw, utterances)
-
-
-VOCATIVE = re.compile(r"^\s*([А-ЯЁ][а-яё]+)\s*[,!?]")
-INTRO = re.compile(r"(?:меня зовут|это)\s+([А-ЯЁ][а-яё]+)")
-NOT_NAMES = {
-    "Да", "Нет", "Ну", "Так", "Вот", "Ладно", "Хорошо", "Слушай", "Слушайте", "Смотри", "Смотрите", "Привет",
-    "Здравствуйте", "Спасибо", "Пожалуйста", "Короче", "Ага", "Угу", "Окей", "Ок", "Понятно", "Ясно", "Кстати",
-    "Подожди", "Погоди", "Извини", "Извините", "Честно", "Конечно", "Блин", "Господи", "Боже", "Мам", "Пап",
-    "Ребята", "Коллеги", "Друзья", "Слышишь", "Алло", "Алё", "Всё", "Все", "Тоже", "Значит", "Типа", "Просто",
-}  # fmt: skip
-
-
-def regex_names(utterances: list[Utterance]) -> list[NameSuggestion]:
-    """Базовая линия без LLM: «Имя, …» в начале реплики → имя следующего говорящего; «меня зовут Имя»."""
-    raw = []
-    for i, u in enumerate(utterances):
-        text = u.spoken_text
-        m = VOCATIVE.match(text)
-        if m and m.group(1) not in NOT_NAMES:
-            nxt = next((v for v in utterances[i + 1 :] if v.speaker != u.speaker), None)
-            if nxt is not None:
-                raw.append({"speaker": nxt.speaker, "name": m.group(1), "quote": text[: m.end()].strip()})
-        m = INTRO.search(text)
-        if m and m.group(1) not in NOT_NAMES:
-            raw.append({"speaker": u.speaker, "name": m.group(1), "quote": m.group(0)})
-    return check_suggestions(raw, utterances)
+    return resolve_names(evidence, utterances)
 
 
 # ---------- правка меток по тексту (DiarizationLM, без дообучения) ----------
@@ -225,23 +169,38 @@ def transfer(src: list[str], hyp: list[tuple[str, int]]) -> list[int | None]:
     return out
 
 
+def _match_labels(original: list[str], proposed: list[int | None]) -> dict[int, str]:
+    """Номера говорящих в ответе модели → исходные метки по наибольшему совпадению слов.
+
+    Модель вправе перенумеровать говорящих в куске (кто заговорил первым — «1»), поэтому номера ответа
+    сопоставляются с исходными метками жадно по числу общих слов, как в DiarizationLM."""
+    agree = Counter((lab, spk) for spk, lab in zip(original, proposed, strict=True) if lab is not None)
+    out: dict[int, str] = {}
+    for (lab, spk), _ in agree.most_common():
+        if lab not in out and spk not in out.values():
+            out[lab] = spk
+    return out
+
+
 def relabel(llm: LocalLLM, words: list[Word], chunk_words: int = 80) -> int:
-    """Меняет говорящих у слов на месте; возвращает число изменённых слов."""
-    speakers = sorted({w.speaker for w in words if w.speaker is not None})
-    if len(speakers) < 2:
-        return 0
-    ids = {s: i + 1 for i, s in enumerate(speakers)}
-    back = {i: s for s, i in ids.items()}
+    """Меняет говорящих у слов на месте; возвращает число изменённых слов.
+
+    Куски по chunk_words слов; в каждом говорящие нумеруются по порядку появления (как в DiarizationLM),
+    ответ переносится на исходные слова выравниванием (TPST) и сопоставлением номеров (_match_labels)."""
     content = [w for w in words if not w.is_punct and w.speaker is not None]
     changed = 0
     for k in range(0, len(content), chunk_words):
         part = content[k : k + chunk_words]
-        if len({w.speaker for w in part}) < 2:
+        order = list(dict.fromkeys(w.speaker for w in part))
+        if len(order) < 2:
             continue
+        ids = {s: i + 1 for i, s in enumerate(order)}
         reply = llm.chat(RELABEL_SYSTEM, compact(part, ids), max_tokens=4 * len(part) + 64)
         labels = transfer([w.text for w in part], parse_compact(reply))
+        back = _match_labels([w.speaker for w in part], labels)
         for w, lab in zip(part, labels, strict=True):
-            if lab in back and back[lab] != w.speaker:
-                w.speaker = back[lab]
+            new = back.get(lab) if lab is not None else None
+            if new is not None and new != w.speaker:
+                w.speaker = new
                 changed += 1
     return changed

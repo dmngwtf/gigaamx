@@ -15,6 +15,12 @@ from gigaamx.types import Word
 SR = 16000
 
 
+@pytest.fixture(autouse=True)
+def _own_data_dir(tmp_path, monkeypatch):
+    """Голосовые профили и прочие данные пользователя тесты не трогают."""
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg-data"))
+
+
 def unit(*xs):
     v = np.array(xs, dtype=float)
     return v / np.linalg.norm(v)

@@ -55,6 +55,16 @@ def test_cpwer_empty_hypothesis():
     assert (r["errors"], r["length"]) == (4, 4)
 
 
+def test_cpwer_many_hypothesis_speakers():
+    # 25 говорящих в гипотезе: MeetEval сам отказывается, эталон считает; лишние слова — вставки
+    words = [(0.1, 0.5, "x", "привет"), (0.6, 1.0, "x", "как"), (1.1, 1.5, "x", "дела"), (2.6, 3.2, "y", "хорошо")]
+    extra = [(5.0 + i, 5.5 + i, f"z{i}", "да") for i in range(23)]
+    r = cpwer(SEGS, words + extra)
+    assert (r["errors"], r["length"], r["ins"]) == (23, 4, 23)
+    assert sorted(tuple(a) for a in r["assignment"] if a[0]) == [("A", "x"), ("B", "y")]
+    assert tcpwer(SEGS, words + extra, collar=1.0)["errors"] == 23
+
+
 def test_tcpwer_penalizes_time_shift():
     words = [(0.1, 0.5, "x", "привет"), (0.6, 1.0, "x", "как"), (1.1, 1.5, "x", "дела"), (2.6, 3.2, "y", "хорошо")]
     assert tcpwer(SEGS, words, collar=1.0)["errors"] == 0

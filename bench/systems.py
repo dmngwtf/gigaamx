@@ -87,35 +87,94 @@ def run_naive(wav: Path, cache_dir: Path) -> Output:
 
 
 def gigastt_binary() -> str | None:
-    return shutil.which("gigastt")
+    """gigastt из PATH или из каталога инструментов эталона (релиз с GitHub, sha256 сверен)."""
+    import os
+
+    from .sources import data_dir
+
+    env = os.environ.get("GIGASTT_BIN")
+    if env:
+        return env
+    found = sorted((data_dir() / "tools").glob("gigastt-*/x/gigastt"))
+    return str(found[-1]) if found else shutil.which("gigastt")
+
+
+class _Gigastt:
+    """Локальный сервер gigastt: в релизе 2.23.0 говорящих выдаёт только POST /v1/transcribe?diarization=true."""
+
+    proc = None
+    port = 0
+
+    @classmethod
+    def url(cls) -> str:
+        import atexit
+        import json
+        import socket
+        import urllib.request
+
+        if cls.proc is None:
+            binary = Path(gigastt_binary())
+            models = binary.parent.parent / "models"
+            with socket.socket() as s:
+                s.bind(("127.0.0.1", 0))
+                cls.port = s.getsockname()[1]
+            cmd = [
+                str(binary),
+                "serve",
+                "--model-dir",
+                str(models),
+                "--model-variant",
+                "e2e_rnnt",
+                "--port",
+                str(cls.port),
+            ]
+            cls.proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                env={"GIGASTT_OFFLINE": "1", "PATH": "/usr/bin:/bin"},
+            )
+            atexit.register(cls.proc.terminate)
+            for _ in range(240):
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{cls.port}/v1/models", timeout=2) as r:
+                        if json.load(r).get("diarization"):
+                            break
+                except Exception:
+                    time.sleep(0.5)
+            else:
+                raise RuntimeError("gigastt не поднялся")
+        return f"http://127.0.0.1:{cls.port}"
 
 
 def run_gigastt(wav: Path, cache_dir: Path) -> Output:
-    """gigastt (Rust, ONNX GigaAM + WeSpeaker): transcribe --diarization -f json."""
+    """gigastt 2.23.0 (Rust, GigaAM v3 e2e RNNT в ONNX + WeSpeaker): моно-смесь во FLAC (без потерь, укладывается
+    в лимит запроса 50 МБ), диаризация на сервере. Ответ кэшируется."""
     import json
 
     out_path = cache_dir / "gigastt" / (wav.stem + ".json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     if not out_path.exists():
+        flac = out_path.with_suffix(".flac")
         subprocess.run(
-            [gigastt_binary(), "transcribe", str(wav), "--diarization", "-f", "json", "-o", str(out_path)],
+            ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(wav), "-ac", "1", "-c:a", "flac", str(flac)],
             check=True,
-            capture_output=True,
         )
-    sec = time.perf_counter() - t0
+        url = _Gigastt.url() + "/v1/transcribe?diarization=true&segments=true"
+        subprocess.run(
+            ["curl", "-sf", "-m", "3600", "-X", "POST", url, "-H", "Content-Type: application/octet-stream",
+             "--data-binary", f"@{flac}", "-o", str(out_path)],
+            check=True,
+        )  # fmt: skip
+        flac.unlink()
+        (out_path.with_suffix(".sec")).write_text(f"{time.perf_counter() - t0:.3f}")
     data = json.loads(out_path.read_text())
-    words, turns = [], []
-    for seg in data.get("segments", []):
-        spk = str(seg.get("speaker", "?"))
-        turns.append((float(seg["start"]), float(seg["end"]), spk))
-        for w in seg.get("words") or []:
-            words.append(
-                (float(w["start"]), float(w["end"]), str(w.get("speaker", spk)), w.get("word") or w.get("text", ""))
-            )
-        if not seg.get("words"):
-            words.append((float(seg["start"]), float(seg["end"]), spk, seg.get("text", "")))
-    return Output(turns=turns, words=words, n_speakers=len({t[2] for t in turns}), seconds=sec)
+    words = [(float(w["start"]), float(w["end"]), str(w.get("speaker", "?")), w["word"]) for w in data.get("words", [])]
+    turns = [(float(s["start"]), float(s["end"]), str(s.get("speaker", "?"))) for s in data.get("segments", [])]
+    sec_path = out_path.with_suffix(".sec")
+    sec = float(sec_path.read_text()) if sec_path.exists() else time.perf_counter() - t0
+    return Output(turns=turns, words=words, n_speakers=len({w[2] for w in words}), seconds=sec)
 
 
 @dataclass
@@ -157,5 +216,7 @@ SYSTEMS: list[System] = [
 def available(names: list[str] | None = None) -> list[System]:
     systems = list(SYSTEMS)
     if gigastt_binary():
-        systems.append(System("gigastt", "gigastt --diarization", run_gigastt))
+        systems.append(
+            System("gigastt", "gigastt 2.23.0, diarization=true", run_gigastt, sets=("synth", "stereo", "live"))
+        )
     return [s for s in systems if names is None or s.name in names]

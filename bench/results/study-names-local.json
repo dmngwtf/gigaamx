@@ -1,0 +1,295 @@
+{
+ "recordings": 10,
+ "labeled_speakers": 7,
+ "methods": {
+  "regex": {
+   "suggested": 4,
+   "correct": 4,
+   "labeled": 7,
+   "precision": 1.0,
+   "recall": 0.5714285714285714,
+   "seconds": 0.0,
+   "rows": [
+    {
+     "rec": "live-dev-01",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-02",
+     "suggested": 1,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-03",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-04",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-05",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-06",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-07",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-08",
+     "suggested": 2,
+     "correct": 2,
+     "labeled": 2
+    },
+    {
+     "rec": "live-dev-09",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-10",
+     "suggested": 1,
+     "correct": 1,
+     "labeled": 2
+    }
+   ]
+  },
+  "Qwen3-4B-Instruct-2507-4bit": {
+   "suggested": 8,
+   "correct": 4,
+   "labeled": 7,
+   "precision": 0.5,
+   "recall": 0.5714285714285714,
+   "seconds": 91.3,
+   "rows": [
+    {
+     "rec": "live-dev-01",
+     "suggested": 3,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-02",
+     "suggested": 1,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-03",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-04",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-05",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-06",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-07",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-08",
+     "suggested": 2,
+     "correct": 2,
+     "labeled": 2
+    },
+    {
+     "rec": "live-dev-09",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-10",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 2
+    }
+   ],
+   "load_seconds": 3.4,
+   "peak_gb": 3.37,
+   "license": "apache-2.0"
+  },
+  "QVikhr-3-4B-Instruction-MLX_4bit": {
+   "suggested": 10,
+   "correct": 4,
+   "labeled": 7,
+   "precision": 0.4,
+   "recall": 0.5714285714285714,
+   "seconds": 116.2,
+   "rows": [
+    {
+     "rec": "live-dev-01",
+     "suggested": 2,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-02",
+     "suggested": 1,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-03",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-04",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-05",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-06",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-07",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-08",
+     "suggested": 2,
+     "correct": 2,
+     "labeled": 2
+    },
+    {
+     "rec": "live-dev-09",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-10",
+     "suggested": 2,
+     "correct": 1,
+     "labeled": 2
+    }
+   ],
+   "load_seconds": 0.7,
+   "peak_gb": 3.37,
+   "license": "apache-2.0"
+  },
+  "gemma-3-4b-it-qat-4bit": {
+   "suggested": 11,
+   "correct": 2,
+   "labeled": 7,
+   "precision": 0.18181818181818182,
+   "recall": 0.2857142857142857,
+   "seconds": 99.0,
+   "rows": [
+    {
+     "rec": "live-dev-01",
+     "suggested": 2,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-02",
+     "suggested": 1,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-03",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-04",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-05",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-06",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-07",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-08",
+     "suggested": 2,
+     "correct": 1,
+     "labeled": 2
+    },
+    {
+     "rec": "live-dev-09",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-10",
+     "suggested": 2,
+     "correct": 0,
+     "labeled": 2
+    }
+   ],
+   "load_seconds": 2.1,
+   "peak_gb": 3.42,
+   "license": "gemma"
+  }
+ }
+}

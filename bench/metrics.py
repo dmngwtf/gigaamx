@@ -13,7 +13,8 @@ from __future__ import annotations
 import bisect
 import math
 import warnings
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 
 import numpy as np
 
@@ -100,12 +101,56 @@ def _empty_hyp(ref: list[dict]) -> list[dict]:
     return [{"session_id": ref[0]["session_id"], "speaker": "_", "start_time": 0.0, "end_time": 0.0, "words": ""}]
 
 
+@contextmanager
+def _any_speaker_count() -> Iterator[None]:
+    """MeetEval отказывается считать cpWER и tcpWER, если говорящих больше 20 (защита от ошибки во
+    входных данных). Назначение говорящих там ищется венгерским алгоритмом, для правильности счёта
+    предел не нужен. Здесь он снят: gigastt на части записей выдаёт 25+ говорящих, и все слова
+    лишних говорящих честно уходят во вставки. Остальной код функции тот же, что в MeetEval 0.4."""
+    import meeteval.wer.wer.cp as cp
+
+    original = cp._minimum_permutation_word_error_rate
+
+    def unlimited(reference, hypothesis, distance_fn, siso_error_rate, missing=None):
+        missing = cp.SegLST([]) if missing is None else missing
+        assignment, distance, _ = cp._minimum_permutation_assignment(reference, hypothesis, distance_fn, missing)
+        missed, falarm = max(0, len(reference) - len(hypothesis)), max(0, len(hypothesis) - len(reference))
+        if assignment:
+            reference, hypothesis = cp.apply_cp_assignment(
+                assignment, reference=reference, hypothesis=hypothesis, missing=missing
+            )
+        er = sum(
+            [siso_error_rate(r, hypothesis[speaker]) for speaker, r in reference.items()], start=cp.ErrorRate.zero()
+        )
+        assert distance == er.errors, (distance, er)
+        return cp.CPErrorRate(
+            er.errors,
+            er.length,
+            insertions=er.insertions,
+            deletions=er.deletions,
+            substitutions=er.substitutions,
+            missed_speaker=missed,
+            falarm_speaker=falarm,
+            scored_speaker=len(reference),
+            assignment=assignment,
+            reference_self_overlap=None,
+            hypothesis_self_overlap=None,
+        )
+
+    cp._minimum_permutation_word_error_rate = unlimited
+    try:
+        yield
+    finally:
+        cp._minimum_permutation_word_error_rate = original
+
+
 def cpwer(ref: list[Seg], words: Sequence[HypWord]) -> dict:
     """errors, length и назначение говорящих (эталон → гипотеза)."""
     from meeteval.wer.api import cpwer as _cpwer
 
     r, h = ref_rows(ref), hyp_rows(words)
-    res = next(iter(_cpwer(_seglst(r), _seglst(h or _empty_hyp(r))).values()))
+    with _any_speaker_count():
+        res = next(iter(_cpwer(_seglst(r), _seglst(h or _empty_hyp(r))).values()))
     return {
         "errors": int(res.errors),
         "length": int(res.length),
@@ -120,7 +165,8 @@ def tcpwer(ref: list[Seg], words: Sequence[HypWord], collar: float = 5.0) -> dic
     from meeteval.wer.api import tcpwer as _tcpwer
 
     r, h = ref_rows(ref), hyp_rows(words)
-    res = next(iter(_tcpwer(_seglst(r), _seglst(h or _empty_hyp(r)), collar=collar).values()))
+    with _any_speaker_count():
+        res = next(iter(_tcpwer(_seglst(r), _seglst(h or _empty_hyp(r)), collar=collar).values()))
     return {"errors": int(res.errors), "length": int(res.length)}
 
 

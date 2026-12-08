@@ -49,6 +49,8 @@ class Report:
     words_edited: int = 0
     voice_matches: list[dict] = field(default_factory=list)  # [{"speaker", "name", "similarity"}]
     summary: dict = field(default_factory=dict)  # gigaamx.summary.Summary
+    name_suggestions: list[dict] = field(default_factory=list)  # [{"speaker", "name", "quote", "start", ...}]
+    labels: dict = field(default_factory=dict)  # «Спикер N» → внутренняя метка (на неё ссылаются правки)
     phases: list[Phase] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -91,6 +93,8 @@ class Report:
         lines.append(" · ".join(details))
         if self.words_edited:
             lines.append(f"Ручные правки: говорящий изменён у {self.words_edited} слов")
+        for x in self.name_suggestions:
+            lines.append(f"Похоже, {x['speaker']} — {x['name']}: «{x['quote']}»")
         for m in self.voice_matches:
             lines.append(f"Узнан по голосу: {m['speaker']} — {m['name']} ({_num(m['similarity'], 2)})")
         if self.summary:
