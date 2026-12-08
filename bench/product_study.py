@@ -97,12 +97,12 @@ def summary_row(rec, res) -> dict:
     }
 
 
-def study_summary(sets=("synth", "stereo", "live"), n_boot: int = 2000) -> dict:
+def study_summary(sets=("synth", "stereo", "live"), n_boot: int = 2000, split: str = "dev") -> dict:
     from .study import dev_recordings
     from .systems import run_gigaamx
 
     rows = []
-    for rec in dev_recordings(sets):
+    for rec in dev_recordings(sets, split):
         wav = files_of(rec)["wav"]
         rows.append(summary_row(rec, run_gigaamx(wav, bench_cache()).result))
         if rec.channels > 1:  # звонки по каналам: тот же замер в стерео-режиме

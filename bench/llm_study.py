@@ -114,7 +114,7 @@ def _open_only(recs) -> None:
         raise RuntimeError("Приватные записи в облачную модель не передаются")
 
 
-def study_names(*models: str) -> dict:
+def study_names(*models: str, split: str = "dev") -> dict:
     from gigaamx.llm import suggest_names
     from gigaamx.names import find_names
 
@@ -122,7 +122,7 @@ def study_names(*models: str) -> dict:
 
     models = models or tuple(CANDIDATES)
     labels = json.loads((data_dir() / "labels" / "names.json").read_text(encoding="utf-8"))
-    recs = _recs(("live",))
+    recs = _recs(("live",), split)
     cases = []
     for rec in recs:
         res = _result(rec)

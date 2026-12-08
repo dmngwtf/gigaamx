@@ -29,8 +29,8 @@ from .run import RESULTS, bench_cache
 SPLIT = "dev"
 
 
-def dev_recordings(sets=("synth", "live")):
-    return [r for r in load_manifest(MANIFEST) if r.split == SPLIT and r.set in sets]
+def dev_recordings(sets=("synth", "live"), split: str = SPLIT):
+    return [r for r in load_manifest(MANIFEST) if r.split == split and r.set in sets]
 
 
 def cached(wav: Path, num_speakers: int | None = None):
