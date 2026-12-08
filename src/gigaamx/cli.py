@@ -6,6 +6,7 @@ import argparse
 import logging
 import sys
 import warnings
+from pathlib import Path
 
 from . import __version__
 from .asr import MODEL_DIRS
@@ -19,6 +20,7 @@ PRESET_HELP = "auto — число говорящих неизвестно; call
 def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         description="Расшифровка по говорящим офлайн: GigaAM (MLX) + pyannote 3.1. Результат — рядом с записью.",
+        epilog="Окно с историей и настройкой спикеров: gigaamx ui",
     )
     ap.add_argument("audio", nargs="*", help="аудио или видео в любом формате")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -107,6 +109,11 @@ def _quiet_libraries() -> None:
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["ui"] and not Path("ui").exists():
+        from .server import main as ui
+
+        return ui(argv[1:])
     args = parse_args(argv)
     formats = parse_formats(args.format)
     try:

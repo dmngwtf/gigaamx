@@ -25,8 +25,12 @@ def default_models_dir() -> Path:
     project = Path(__file__).resolve().parents[2] / "models"  # src/gigaamx/config.py → корень клона
     if project.is_dir():
         return project
-    data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    return data_home / "gigaamx" / "models"
+    return default_data_dir() / "models"
+
+
+def default_data_dir() -> Path:
+    """~/.local/share/gigaamx: модели (если не в клоне) и история окна приложения."""
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "gigaamx"
 
 
 def default_cache_dir() -> Path:

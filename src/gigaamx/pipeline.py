@@ -80,6 +80,7 @@ class Result:
     speaker_names: dict[str, str]
     report: Report
     config: Config
+    cache_key: str = ""  # каталог стадий в config.cache_dir: по нему запись пересчитывается без исходника
 
     def export(self, out_dir: Path | None = None, formats=("txt", "json", "srt")) -> list[Path]:
         from .export import write
@@ -110,18 +111,22 @@ class Transcriber:
     def _note(self, report: Report, msg: str):
         report.notes.append(msg)
 
-    def run(self, src) -> Result:
+    def run(self, src, key: str | None = None) -> Result:
+        """key — ключ кэша из прошлого Result.cache_key: файл не хэшируется и может отсутствовать,
+        если нужные стадии уже в кэше (так история пересчитывает перемещённые записи)."""
         cfg = self.config
         src = Path(src).expanduser().resolve()
-        if not src.is_file():
-            raise FileNotFoundError(f"Нет файла: {src}")
-        cache = StageCache(cfg.cache_dir, source_key(src), cfg.use_cache)
+        if key is None:
+            if not src.is_file():
+                raise FileNotFoundError(f"Нет файла: {src}")
+            key = source_key(src)
+        cache = StageCache(cfg.cache_dir, key, cfg.use_cache)
         report = Report(source=str(src), backchannel_mode=cfg.align.backchannels, asr_model=cfg.asr.model)
 
         with self._phase(report, "Подготовка") as ph:
             stereo = None
             if cfg.stereo_split:
-                if probe_channels(src) < 2:
+                if not cache.has(_wav_name(2)) and probe_channels(src) < 2:
                     self._note(report, "Запись моно — стерео-режим пропущен")
                 else:
                     from .stereo import call_layout
@@ -143,18 +148,20 @@ class Transcriber:
 
         if duration < 0.1:
             self._note(report, "В записи нет звука")
-            return Result(src, duration, [], [], [], {}, report, cfg)
+            return Result(src, duration, [], [], [], {}, report, cfg, key)
         if stereo is not None:
             utts, words, turns, names = self._run_stereo(stereo, cache, report)
         else:
             utts, words, turns, names = self._run_diarized(audio, cache, report)
-        return Result(src, duration, utts, words, turns, names, report, cfg)
+        return Result(src, duration, utts, words, turns, names, report, cfg, key)
 
     def _wav(self, cache: StageCache, src: Path, channels: int, ph) -> np.ndarray:
-        name = f"{'stereo' if channels == 2 else 'mono'}-a{AUDIO_VERSION}.wav"
+        name = _wav_name(channels)
         if cache.has(name):
             ph["cached"] = True
         else:
+            if not src.is_file():
+                raise FileNotFoundError(f"Нет файла: {src}")
             decode(src, cache.path(name), channels)
         return read_wav(cache.dir / name)
 
@@ -324,6 +331,15 @@ class Transcriber:
         report.asr_chunks, report.asr_longest_chunk = total.chunks, total.longest_chunk
         report.asr_dropped, report.asr_collapsed = total.dropped, total.collapsed_repeats
         return results
+
+
+def _wav_name(channels: int) -> str:
+    return f"{'stereo' if channels == 2 else 'mono'}-a{AUDIO_VERSION}.wav"
+
+
+def wav_path(cache_dir: Path, key: str) -> Path:
+    """Нормализованный моно-WAV записи в кэше (для плеера, когда исходник недоступен)."""
+    return Path(cache_dir).expanduser() / key / _wav_name(1)
 
 
 def _relabel_rest(names: dict[str, str], words: list[Word], turns: list[Turn]) -> None:

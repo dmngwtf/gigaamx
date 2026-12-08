@@ -1,6 +1,6 @@
 [project]
 name = "gigaamx"
-version = "0.3.0"
+version = "0.4.0"
 description = "Offline Russian speech transcription with speaker diarization on Apple Silicon: GigaAM (MLX) + pyannote 3.1"
 readme = "README.md"
 license = "MIT"
@@ -24,12 +24,14 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
+    "fastapi>=0.165",
     # Закреплённый коммит: пакет вызывает внутренние функции gigaam-mlx (VAD-нарезка, декодирование
     # с таймкодами), их сигнатуры менялись между версиями.
     "gigaam-mlx @ git+https://github.com/aystream/gigaam-mlx.git@3cc96995b7e5d8b5e427933f35b089670567eef6",
     # 4.2.x: кэшируемая диаризация повторяет SpeakerDiarization.apply этой версии (см. золотой тест).
     "pyannote-audio>=4.2,<4.3",
     "pyyaml>=6.0.4",
+    "uvicorn>=0.56.0",
 ]
 
 [project.urls]
@@ -46,7 +48,11 @@ requires = ["uv_build>=0.11.8,<0.12"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.14"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=8",
+    "ruff>=0.14",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

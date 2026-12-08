@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>gigaamx</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%235b3df0%27/%3E%3Cpath d=%27M8 14v4M12 11v10M16 8v16M20 11v10M24 14v4%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <button id="new" class="new" type="button">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+    Новая расшифровка
+  </button>
+  <ul id="history" class="history" aria-label="История"></ul>
+</aside>
+
+<main>
+  <section id="view-start" class="start" hidden>
+    <div id="dropzone" class="dropzone">
+      <svg class="dropzone-icon" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M8 24v-4M14 28V16M20 32V12M26 30V14M32 27v-6M38 25v-2"/>
+      </svg>
+      <h1>Перетащите запись сюда</h1>
+      <p>Аудио или видео, любой формат</p>
+      <button id="pick" class="btn primary" type="button">Выбрать файл</button>
+      <p id="upload-status" class="upload-status" hidden></p>
+    </div>
+    <input id="file-input" type="file" accept="audio/*,video/*" multiple hidden>
+  </section>
+
+  <section id="view-setup" class="setup" hidden>
+    <div class="setup-card">
+      <h1>Один раз скачайте модели</h1>
+      <p class="lead">После этого расшифровка работает без интернета.</p>
+      <ol class="steps">
+        <li id="step-ffmpeg" class="step">
+          <h2>ffmpeg</h2>
+          <div class="step-body"></div>
+        </li>
+        <li id="step-access" class="step">
+          <h2>Доступ к pyannote</h2>
+          <div class="step-body">
+            <p>Откройте обе страницы под своим аккаунтом Hugging Face и нажмите «Agree and access repository».</p>
+            <ul id="gated-links" class="links"></ul>
+          </div>
+        </li>
+        <li id="step-token" class="step">
+          <h2>Токен Hugging Face</h2>
+          <div class="step-body">
+            <input id="token" class="field" type="password" placeholder="hf_…" autocomplete="off" spellcheck="false">
+            <p class="hint"><a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer">Создать токен</a> с правом Read. Токен нужен только для скачивания и не сохраняется.</p>
+            <p id="token-saved" class="hint" hidden>На этом Mac уже есть сохранённый токен: поле можно оставить пустым.</p>
+          </div>
+        </li>
+      </ol>
+      <button id="download" class="btn primary wide" type="button">Скачать модели</button>
+      <div id="download-progress" class="download-progress" hidden>
+        <div class="bar"><span></span></div>
+        <p class="hint"></p>
+      </div>
+      <pre id="download-problems" class="problems" hidden></pre>
+    </div>
+  </section>
+
+  <section id="view-job" class="job" hidden>
+    <header class="job-head">
+      <div class="job-title">
+        <h1 id="job-title"></h1>
+        <p id="job-meta" class="meta"></p>
+      </div>
+      <div id="job-tools" class="tools">
+        <label class="search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+          <input id="search" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false">
+          <span id="search-count" class="search-count"></span>
+        </label>
+        <button id="copy" class="btn" type="button">Копировать</button>
+        <div class="menu-wrap">
+          <button id="export" class="btn" type="button" aria-haspopup="menu" aria-expanded="false">Экспорт</button>
+          <div id="export-menu" class="menu" role="menu" hidden>
+            <button role="menuitem" data-format="txt">Текст · TXT</button>
+            <button role="menuitem" data-format="md">Markdown · MD</button>
+            <button role="menuitem" data-format="srt">Субтитры · SRT</button>
+            <button role="menuitem" data-format="json">Данные · JSON</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="job-progress" class="progress-view" hidden>
+      <ol id="phases" class="phases"></ol>
+    </div>
+
+    <div id="job-error" class="error-view" hidden>
+      <p class="error-title">Не получилось расшифровать</p>
+      <pre id="job-error-text"></pre>
+      <button id="retry" class="btn primary" type="button">Повторить</button>
+    </div>
+
+    <div id="job-body" class="job-body" hidden>
+      <div id="feed" class="feed"></div>
+      <aside class="inspector">
+        <h2>Говорящие</h2>
+        <ul id="speakers" class="speakers"></ul>
+        <div id="merges" class="merges"></div>
+
+        <h2>Пересчёт</h2>
+        <div class="control">
+          <span class="label">Сколько говорящих</span>
+          <div id="seg-speakers" class="segmented" role="radiogroup"></div>
+        </div>
+        <div class="control">
+          <span class="label">Тип записи</span>
+          <select id="preset" class="select">
+            <option value="auto">Авто</option>
+            <option value="call">Звонок: до 2</option>
+            <option value="interview">Интервью: 2–3</option>
+            <option value="meeting">Встреча: от 2</option>
+          </select>
+        </div>
+        <div class="control row">
+          <span class="label">Стерео: канал — говорящий</span>
+          <button id="stereo" class="switch" type="button" role="switch" aria-checked="false"><span></span></button>
+        </div>
+        <div class="control">
+          <span class="label">Реакции «угу», «да»</span>
+          <div id="seg-backchannels" class="segmented" role="radiogroup"></div>
+        </div>
+        <p id="tune-status" class="tune-status" aria-live="polite"></p>
+      </aside>
+    </div>
+
+    <footer id="player" class="player" hidden>
+      <audio id="audio" controls preload="metadata"></audio>
+    </footer>
+  </section>
+</main>
+
+<div id="drop-overlay" class="drop-overlay" hidden><p>Отпустите, чтобы расшифровать</p></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

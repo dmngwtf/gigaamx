@@ -30,6 +30,7 @@ class Asset:
     files: tuple[str, ...]  # обязательные: по ним видно, что модель уже скачана
     optional: tuple[str, ...] = ()
     gated: bool = False
+    size_mb: int = 1  # примерный объём: для полосы прогресса в окне
 
 
 PYANNOTE = (
@@ -40,14 +41,17 @@ PYANNOTE = (
         ("config.yaml", "pytorch_model.bin"),
         ("LICENSE",),
         gated=True,
+        size_mb=6,
     ),
     Asset(
         "pyannote/wespeaker-voxceleb-resnet34-LM",
         "pyannote/wespeaker-voxceleb-resnet34-LM",
         ("config.yaml", "pytorch_model.bin"),
+        size_mb=27,
     ),
 )
-VAD = Asset("aystream/GigaAM-VAD-mlx", "gigaam-vad-mlx", ("config.json", "weights.safetensors"))
+VAD = Asset("aystream/GigaAM-VAD-mlx", "gigaam-vad-mlx", ("config.json", "weights.safetensors"), size_mb=5)
+ASR_SIZE_MB = {"v3_rnnt": 890, "v3_ctc": 884, "v4_rnnt": 476, "v4_ctc": 470}
 
 
 def asr_asset(model: str) -> Asset:
@@ -56,7 +60,7 @@ def asr_asset(model: str) -> Asset:
     optional = ("tokenizer.model",)
     if model != "v4_ctc":
         files, optional = (*files, "tokenizer.model"), ()
-    return Asset(HF_REPOS[model], MODEL_DIRS[model], files, optional)
+    return Asset(HF_REPOS[model], MODEL_DIRS[model], files, optional, size_mb=ASR_SIZE_MB[model])
 
 
 def assets_for(models: list[str]) -> list[Asset]:
@@ -102,6 +106,9 @@ def explain_error(asset: Asset, error: Exception, has_token: bool) -> str:
 
     url = f"https://huggingface.co/{asset.repo}"
     status = _status(error)
+    # с токеном 401 значит «токен не принят» (Hugging Face считает запрос анонимным), 403 — условия не приняты
+    if has_token and status == 401:
+        return f"{asset.repo}: токен не принят (истёк или опечатка).\n  {TOKEN_HELP}"
     if is_gated_denial(asset, error):
         if not has_token:
             return f"{asset.repo}: закрытая модель. Примите условия: {url} → «Agree and access repository»."
@@ -118,8 +125,14 @@ def explain_error(asset: Asset, error: Exception, has_token: bool) -> str:
     return f"{asset.repo}: не удалось скачать ({type(error).__name__}: {str(error)[:200]}). Проверьте сеть."
 
 
-def download_models(models_dir: Path, models: list[str], log=print) -> list[str]:
-    """Скачивает недостающие веса. Возвращает список проблем (пустой — всё на месте)."""
+def download_models(
+    models_dir: Path, models: list[str], log=print, token: str | None = None, on_asset=None
+) -> list[str]:
+    """Скачивает недостающие веса. Возвращает список проблем (пустой — всё на месте).
+
+    token — токен Hugging Face только на этот вызов (окно приложения), иначе берётся сохранённый.
+    on_asset(asset) вызывается перед скачиванием каждой модели.
+    """
     from huggingface_hub import get_token, snapshot_download
 
     models_dir = Path(models_dir).expanduser()
@@ -127,15 +140,21 @@ def download_models(models_dir: Path, models: list[str], log=print) -> list[str]
     problems = []
     need_token = False
     with online():
-        has_token = get_token() is not None
+        token = token or None
+        has_token = token is not None or get_token() is not None
         for asset in assets_for(models):
             target = models_dir / asset.subdir
             if is_complete(asset, models_dir):
                 log(f"✓ {asset.repo}: уже есть")
                 continue
             log(f"↓ {asset.repo} → {target}")
+            if on_asset:
+                on_asset(asset)
             try:
-                snapshot_download(asset.repo, local_dir=target, allow_patterns=[*asset.files, *asset.optional])
+                kwargs = {"token": token} if token else {}
+                snapshot_download(
+                    asset.repo, local_dir=target, allow_patterns=[*asset.files, *asset.optional], **kwargs
+                )
             except Exception as e:
                 problems.append(explain_error(asset, e, has_token))
                 need_token |= not has_token and is_gated_denial(asset, e)
