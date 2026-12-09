@@ -9,6 +9,7 @@
 - Baselines: pyannote 3.1 + GigaAM with words assigned by overlap, and gigastt 2.23.0. Each cleanup step also has an ablation.
 - Threshold studies on dev for the phantom merge, speaker-count hint, speaker confidence and voice profiles. `bench.final` runs test once, on frozen settings, and logs each run.
 - Private recordings: `$GIGAAMX_BENCH_PRIVATE` holds your own labeled recordings. Result files contain only aggregate numbers from them. `bench label` turns a transcript corrected in the window into benchmark files.
+- `bench.relabel_lab`: traces of language-model speaker edits, acceptance gates evaluated from the traces without new model calls, a fix/break breakdown, an oracle ceiling and a one-shot test run.
 - The tables in README.md, README.ru.md and docs/report.md are generated from `bench/results/*.json`.
 
 ### Window and CLI
@@ -27,5 +28,5 @@
 ### Not enabled
 
 - Speaker-count hint (`--speaker-hint`, off by default). It names the count that stays stable across clustering thresholds. On dev it was right more often than pyannote's own count, on test less often (55% vs 64% of recordings).
-- Language-model speaker relabelling in the style of DiarizationLM, zero-shot, made cpWER worse on dev with all three models tested. The code stays in `gigaamx.llm` for the benchmark and is not used by the app or the CLI.
+- Language-model speaker relabelling in the style of DiarizationLM. General-purpose models used zero-shot made cpWER worse on dev. The authors' locality gate (LG-TPST) and a gate on acoustic confidence made them harmless but gave no gain. The authors' fine-tuned DiarizationLM-Gemma-4-E4B-v2, run locally through MLX, improved cpWER on dev; on test it was on par with no relabelling (−0.07 and −0.04 points, intervals cover zero). The code stays in `gigaamx.llm` and `bench.relabel_lab`; the app and the CLI do not use it.
 - Name suggestions from a language model were less precise than the rule-based ones on dev.

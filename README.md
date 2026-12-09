@@ -350,25 +350,37 @@ Each row turns one step off and keeps the rest. A positive Δ means the metric g
 ### What did not work
 
 - **Speaker-count hint.** On dev it picked the right count more often than pyannote's own choice (79% vs 71% of recordings); on test less often (55% vs 64%; paired difference −9.5 points, 95% CI −23.8…+4.8). It is off by default and kept behind `--speaker-hint`.
-- **LLM speaker relabelling.** DiarizationLM-style correction by a language model, zero-shot, with transcript-preserving transfer back onto the words. Every model tried made cpWER worse on dev, so it was not run on test and is not in the product. The table below lists the models.
+- **LLM speaker relabelling** in the style of DiarizationLM. General-purpose models used zero-shot rewrote long spans the acoustics were sure about, and made cpWER worse on dev. The authors' locality gate (LG-TPST, edits only on runs of up to 5 words) and a gate on acoustic confidence made them harmless, with no gain. The authors' fine-tuned DiarizationLM-Gemma-4-E4B-v2, run locally, improved cpWER on dev under every gate. On test the chosen setup was on par with no relabelling, with intervals covering zero, so it is not in the product. Details are in the [report](docs/report.md) (Russian).
 - **LLM name suggestions.** Language models often gave a name to the person who said it instead of the person addressed. On dev the best model was right in 5 of 10 suggestions and the rules in 4 of 4; on test, 2 of 9 against 2 of 4. The product uses rules. With 7 named speakers per split, these counts are small.
 - **Interruptions on real calls.** On mono mixes of real calls the summary found 30% of the interruptions, and 47% of those it reported were right. Even on the synthetic dialogues it found 58% at 63% precision. Treat the interruption counts as a rough signal.
 - **Cleanup steps without effect.** Context-based phantom merging, micro-turn removal, flip smoothing and the backchannel modes changed DER and cpWER by at most 0.15 points on test, with intervals at or around zero. Micro-turn removal even made DER on the stereo calls 0.07 points worse. These steps were on by default in 0.4 and still are, for readability; the benchmark gives no metric reason to keep them.
 - **Gap merging** lowers DER at the ±0.25 s collar by 0.3–1.3 points and raises DER without a collar by about 0.8 points on the real calls and the synthetic dialogues, so its effect depends on how DER is measured.
 - **Stereo mode on the real calls** cut cpWER but raised DER by 7.6 points against mono diarization. Part of the cpWER gain is the reference bias described in [Limitations](#limitations).
 
-<!-- bench:llm:en -->
-| Model | Set (dev) | cpWER before | cpWER after | Δ, p.p. (95% CI) | Words relabelled, % | Cost |
-|---|---|---|---|---|---|---|
-| deepseek-v4-flash | synthetic | 13.4 | 36.0 | +22.6 (+17.3…+27.7) | 14.4 | $0.012 |
-|  | real calls (DataHive) | — | — | +6.4 (+4.1…+8.3) | 6.8 |  |
-| qwen3.8-flash | synthetic | 13.4 | 27.2 | +13.8 (+9.8…+17.7) | 9.3 | $0.019 |
-|  | real calls (DataHive) | — | — | +4.4 (+2.4…+6.8) | 5.2 |  |
-| qwen3.5-9b | synthetic | 13.4 | 20.5 | +7.1 (+3.2…+11.4) | 4.3 | $0.010 |
-|  | real calls (DataHive) | — | — | +1.3 (+0.3…+2.2) | 1.0 |  |
-<!-- /bench:llm:en -->
+ΔcpWER on dev, p.p.: real calls / synthetic. Bold marks the setup picked by the rule written down before the run.
 
-The LLM runs used cheap models through OpenRouter on the open data only, for about $0.05 in all, by the usage counts OpenRouter returned. The product calls no language model.
+<!-- bench:relabel:en -->
+| Model | Method | All edits | Runs ≤ 5 words (LG-TPST) | Doubtful words only | Both |
+|---|---|---|---|---|---|
+| qwen3.5-9b | rewrite text | +0.79 / +6.74 | +0.03 / -0.01 | +0.06 / 0.00 | +0.06 / -0.15 |
+| qwen3.8-flash | rewrite text | +4.76 / +14.24 | -0.03 / +0.98 | -0.27 / -0.08 | -0.12 / -0.10 |
+| deepseek-v4-flash | rewrite text | +5.42 / +19.22 | +0.68 / +1.16 | +0.37 / +0.29 | +0.17 / -0.03 |
+| qwen3.5-9b | ask about doubtful span | -0.08 / +0.39 | -0.08 / +0.39 | -0.09 / +0.39 | -0.09 / +0.39 |
+| qwen3.8-flash | ask about doubtful span | 0.00 / -0.10 | 0.00 / +0.16 | 0.00 / -0.10 | 0.00 / +0.16 |
+| deepseek-v4-flash | ask about doubtful span | -0.18 / +0.44 | -0.05 / +0.43 | -0.18 / +0.44 | -0.05 / +0.43 |
+| DiarizationLM-Gemma-4-E4B-v2 | authors' format | -0.24 / -0.15 | **-0.53 / -0.15** | -0.34 / -0.22 | -0.23 / -0.22 |
+<!-- /bench:relabel:en -->
+
+The chosen setup on test, one run:
+
+<!-- bench:relabeltest:en -->
+| Set (test) | cpWER before | cpWER after | Δ, p.p. (95% CI) | Words relabelled |
+|---|---|---|---|---|
+| real calls (DataHive) | — | — | -0.07 (-0.47…+0.15) | 89 |
+| synthetic | 16.89 | 16.85 | -0.04 (-0.24…+0.19) | 17 |
+<!-- /bench:relabeltest:en -->
+
+The LLM runs used cheap models through OpenRouter on the open data only, for about $0.11 in all, by the usage counts OpenRouter returned. The authors' DiarizationLM model ran locally. The product calls no language model.
 
 ### Reproduce
 
@@ -421,7 +433,7 @@ The gigastt time excludes loading its models, while the gigaamx cold run include
 - [WhisperX](https://github.com/m-bain/whisperX) (Bain et al., [Interspeech 2023](https://arxiv.org/abs/2303.00747)) combines Whisper, wav2vec2 alignment and pyannote, and gives each word the speaker with the largest time overlap. That rule is the naive baseline in the tables above.
 - [whisper-diarization](https://github.com/MahmoudAshraf97/whisper-diarization) uses Whisper with NeMo speaker models and realigns speaker labels to sentence boundaries. gigaamx's "words back to sentence owner" step follows the same idea, and on synthetic dialogues it lowered cpWER.
 - [gigastt](https://github.com/ekhodzitsky/gigastt) is a Rust CLI and server that runs GigaAM v3 through ONNX Runtime, with optional WeSpeaker-based diarization. It is the second baseline above.
-- [DiarizationLM](https://arxiv.org/abs/2401.03506) (Wang et al., Interspeech 2024) corrects speaker labels with a language model and transfers them back to the original words. The paper reports gains for a fine-tuned PaLM 2 on English telephone speech and losses for zero-shot use. Our zero-shot runs on Russian agree with the second finding.
+- [DiarizationLM](https://arxiv.org/abs/2401.03506) (Wang et al., Interspeech 2024) corrects speaker labels with a language model and transfers them back to the original words. The paper reports gains for a fine-tuned PaLM 2 on English telephone speech and losses for zero-shot use. Our zero-shot runs on Russian agree with the second finding. The authors' fine-tuned multilingual Gemma 4 E4B model, run locally, improved cpWER on dev and was on par with no relabelling on test.
 - Russian diarization benchmarks: [konon4/asr-diarization-benchmark](https://github.com/konon4/asr-diarization-benchmark) scores private recordings against labels from a commercial ASR service. The [Soniqo diarization benchmark](https://soniqo.audio/ru/benchmarks/diarization) includes 12 synthetic Russian files. We found no open Russian conversational set with human labels.
 
 ## Licenses

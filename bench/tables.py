@@ -407,6 +407,87 @@ def table_llm(lang: str) -> str:
     return _table(head, rows)
 
 
+RELABEL_TRACES = (  # (трейс, модель, способ) в порядке таблицы
+    ("qwen3.5-9b-chat", "qwen3.5-9b", "chat"),
+    ("qwen3.8-flash-chat", "qwen3.8-flash", "chat"),
+    ("deepseek-v4-flash-chat", "deepseek-v4-flash", "chat"),
+    ("qwen3.5-9b-ask", "qwen3.5-9b", "ask"),
+    ("qwen3.8-flash-ask", "qwen3.8-flash", "ask"),
+    ("deepseek-v4-flash-ask", "deepseek-v4-flash", "ask"),
+    ("DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm", "DiarizationLM-Gemma-4-E4B-v2", "dlm"),
+)
+RELABEL_METHODS = {
+    "en": {"chat": "rewrite text", "ask": "ask about doubtful span", "dlm": "authors' format"},
+    "ru": {"chat": "переписать текст", "ask": "спросить о сомнительном", "dlm": "формат авторов"},
+}
+RELABEL_GATES = {
+    "en": {
+        "raw": "All edits",
+        "local5": "Runs ≤ 5 words (LG-TPST)",
+        "doubt": "Doubtful words only",
+        "local5+doubt": "Both",
+    },
+    "ru": {
+        "raw": "Все правки",
+        "local5": "Участки до 5 слов (LG-TPST)",
+        "doubt": "Только сомнительные слова",
+        "local5+doubt": "Оба условия",
+    },
+}
+
+
+def _pp2(v: float, lang: str) -> str:
+    """Δ в процентных пунктах с двумя знаками: дельты правки говорящих меньше 0,1 п. п."""
+    x = round(v * 100, 2)
+    s = "0.00" if x == 0 else f"{x:+.2f}"
+    return s.replace(".", ",") if lang == "ru" else s
+
+
+def table_relabel(lang: str) -> str:
+    """Δ cpWER на dev, реальные звонки / синтетика, при каждом шлюзе; жирным — выбранное правилом."""
+    chosen = (load("relabel-select") or {}).get("chosen") or {}
+    gates = RELABEL_GATES[lang]
+    head = (["Model", "Method"] if lang == "en" else ["Модель", "Способ"]) + list(gates.values())
+    rows = []
+    for name, model, method in RELABEL_TRACES:
+        r = load(f"relabel-gates-{name}")
+        if not r:
+            continue
+        cells = []
+        for g in gates:
+            cell = " / ".join(_pp2(r["sets"][st]["gates"][g]["delta"][0], lang) for st in ("live", "synth"))
+            cells.append(f"**{cell}**" if (chosen.get("trace"), chosen.get("gate")) == (name, g) else cell)
+        rows.append([model, RELABEL_METHODS[lang][method], *cells])
+    return _table(head, rows) if rows else ("_нет результатов_" if lang == "ru" else "_no results yet_")
+
+
+def table_relabel_test(lang: str) -> str:
+    r = load("relabel-test")
+    if not r:
+        return "_нет результатов_" if lang == "ru" else "_no results yet_"
+    (gate,) = {g for x in r["sets"].values() for g in x["gates"]}
+    head = (
+        ["Set (test)", "cpWER before", "cpWER after", "Δ, p.p. (95% CI)", "Words relabelled"]
+        if lang == "en"
+        else ["Набор (test)", "cpWER до", "cpWER после", "Δ, п. п. (95% ДИ)", "Переназначено слов"]
+    )
+    rows = []
+    for st, x in r["sets"].items():
+        g = x["gates"][gate]
+        live = st == "live"  # эталонный текст живых звонков — выход GigaAM: абсолютный cpWER не показываем
+        v, lo, hi = g["delta"]
+        rows.append(
+            [
+                SET_NAMES[lang][st],
+                "—" if live else num(x["cpwer_before"] * 100, lang, 2),
+                "—" if live else num(g["cpwer"] * 100, lang, 2),
+                f"{_pp2(v, lang)} ({_pp2(lo, lang)}…{_pp2(hi, lang)})",
+                str(g["changed"]),
+            ]
+        )
+    return _table(head, rows)
+
+
 TABLES = {
     "data": table_data,
     "main": table_main,
@@ -414,6 +495,8 @@ TABLES = {
     "compare": table_compare,
     "product": table_product,
     "llm": table_llm,
+    "relabel": table_relabel,
+    "relabeltest": table_relabel_test,
 }
 
 

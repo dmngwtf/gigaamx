@@ -1,0 +1,376 @@
+{
+ "trace": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm-test",
+ "spec": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit",
+ "method": "dlm",
+ "split": "test",
+ "sets": {
+  "live": {
+   "n": 10,
+   "cpwer_before": 0.2431629013079667,
+   "gates": {
+    "local5": {
+     "cpwer": 0.24246928260007927,
+     "delta": [
+      -0.0006936187078874223,
+      -0.004689766445375411,
+      0.001537062634833354
+     ],
+     "changed": 89
+    }
+   }
+  },
+  "synth": {
+   "n": 32,
+   "cpwer_before": 0.16885731201894613,
+   "gates": {
+    "local5": {
+     "cpwer": 0.16850207223209,
+     "delta": [
+      -0.000355239786856143,
+      -0.0024193618077004756,
+      0.0019372516139215497
+     ],
+     "changed": 17
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "rec": "live-test-01",
+   "set": "live",
+   "len": 276,
+   "err_before": 87,
+   "err_local5": 88,
+   "changed_local5": 2
+  },
+  {
+   "rec": "live-test-02",
+   "set": "live",
+   "len": 356,
+   "err_before": 99,
+   "err_local5": 99,
+   "changed_local5": 0
+  },
+  {
+   "rec": "live-test-03",
+   "set": "live",
+   "len": 623,
+   "err_before": 483,
+   "err_local5": 483,
+   "changed_local5": 0
+  },
+  {
+   "rec": "live-test-04",
+   "set": "live",
+   "len": 1001,
+   "err_before": 247,
+   "err_local5": 237,
+   "changed_local5": 12
+  },
+  {
+   "rec": "live-test-05",
+   "set": "live",
+   "len": 3977,
+   "err_before": 900,
+   "err_local5": 909,
+   "changed_local5": 53
+  },
+  {
+   "rec": "live-test-06",
+   "set": "live",
+   "len": 623,
+   "err_before": 120,
+   "err_local5": 120,
+   "changed_local5": 0
+  },
+  {
+   "rec": "live-test-07",
+   "set": "live",
+   "len": 262,
+   "err_before": 18,
+   "err_local5": 18,
+   "changed_local5": 0
+  },
+  {
+   "rec": "live-test-08",
+   "set": "live",
+   "len": 1887,
+   "err_before": 215,
+   "err_local5": 212,
+   "changed_local5": 8
+  },
+  {
+   "rec": "live-test-09",
+   "set": "live",
+   "len": 494,
+   "err_before": 168,
+   "err_local5": 169,
+   "changed_local5": 8
+  },
+  {
+   "rec": "live-test-10",
+   "set": "live",
+   "len": 593,
+   "err_before": 117,
+   "err_local5": 112,
+   "changed_local5": 6
+  },
+  {
+   "rec": "synth-test-01",
+   "set": "synth",
+   "len": 169,
+   "err_before": 107,
+   "err_local5": 107,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-02",
+   "set": "synth",
+   "len": 248,
+   "err_before": 59,
+   "err_local5": 59,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-03",
+   "set": "synth",
+   "len": 375,
+   "err_before": 35,
+   "err_local5": 35,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-04",
+   "set": "synth",
+   "len": 336,
+   "err_before": 28,
+   "err_local5": 28,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-05",
+   "set": "synth",
+   "len": 125,
+   "err_before": 4,
+   "err_local5": 4,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-06",
+   "set": "synth",
+   "len": 309,
+   "err_before": 19,
+   "err_local5": 19,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-07",
+   "set": "synth",
+   "len": 350,
+   "err_before": 73,
+   "err_local5": 73,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-08",
+   "set": "synth",
+   "len": 298,
+   "err_before": 24,
+   "err_local5": 24,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-09",
+   "set": "synth",
+   "len": 144,
+   "err_before": 48,
+   "err_local5": 48,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-10",
+   "set": "synth",
+   "len": 251,
+   "err_before": 50,
+   "err_local5": 48,
+   "changed_local5": 2
+  },
+  {
+   "rec": "synth-test-11",
+   "set": "synth",
+   "len": 349,
+   "err_before": 25,
+   "err_local5": 25,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-12",
+   "set": "synth",
+   "len": 327,
+   "err_before": 29,
+   "err_local5": 29,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-13",
+   "set": "synth",
+   "len": 217,
+   "err_before": 22,
+   "err_local5": 22,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-14",
+   "set": "synth",
+   "len": 184,
+   "err_before": 87,
+   "err_local5": 87,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-15",
+   "set": "synth",
+   "len": 386,
+   "err_before": 47,
+   "err_local5": 44,
+   "changed_local5": 3
+  },
+  {
+   "rec": "synth-test-16",
+   "set": "synth",
+   "len": 346,
+   "err_before": 34,
+   "err_local5": 34,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-17",
+   "set": "synth",
+   "len": 143,
+   "err_before": 26,
+   "err_local5": 26,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-18",
+   "set": "synth",
+   "len": 200,
+   "err_before": 4,
+   "err_local5": 4,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-19",
+   "set": "synth",
+   "len": 282,
+   "err_before": 38,
+   "err_local5": 38,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-20",
+   "set": "synth",
+   "len": 359,
+   "err_before": 81,
+   "err_local5": 75,
+   "changed_local5": 3
+  },
+  {
+   "rec": "synth-test-21",
+   "set": "synth",
+   "len": 245,
+   "err_before": 11,
+   "err_local5": 11,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-22",
+   "set": "synth",
+   "len": 173,
+   "err_before": 35,
+   "err_local5": 35,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-23",
+   "set": "synth",
+   "len": 220,
+   "err_before": 59,
+   "err_local5": 59,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-24",
+   "set": "synth",
+   "len": 316,
+   "err_before": 19,
+   "err_local5": 19,
+   "changed_local5": 3
+  },
+  {
+   "rec": "synth-test-25",
+   "set": "synth",
+   "len": 199,
+   "err_before": 28,
+   "err_local5": 34,
+   "changed_local5": 5
+  },
+  {
+   "rec": "synth-test-26",
+   "set": "synth",
+   "len": 211,
+   "err_before": 5,
+   "err_local5": 5,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-27",
+   "set": "synth",
+   "len": 313,
+   "err_before": 69,
+   "err_local5": 71,
+   "changed_local5": 1
+  },
+  {
+   "rec": "synth-test-28",
+   "set": "synth",
+   "len": 368,
+   "err_before": 152,
+   "err_local5": 152,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-29",
+   "set": "synth",
+   "len": 232,
+   "err_before": 21,
+   "err_local5": 21,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-30",
+   "set": "synth",
+   "len": 224,
+   "err_before": 91,
+   "err_local5": 91,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-31",
+   "set": "synth",
+   "len": 228,
+   "err_before": 33,
+   "err_local5": 33,
+   "changed_local5": 0
+  },
+  {
+   "rec": "synth-test-32",
+   "set": "synth",
+   "len": 318,
+   "err_before": 63,
+   "err_local5": 63,
+   "changed_local5": 0
+  }
+ ]
+}
