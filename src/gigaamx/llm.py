@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 
 from .names import NameSuggestion, resolve_names
@@ -60,6 +61,24 @@ class LocalLLM:
         )
         out = generate(self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens, sampler=make_sampler(0.0))
         return re.sub(r"<think>.*?(</think>|$)", "", out, flags=re.S).strip()
+
+    def complete(self, user: str, max_tokens: int | None = None) -> str:
+        """Запрос дообученной модели DiarizationLM в её формате: один ход пользователя без системного текста.
+        Шаблон чата Gemma 4 срезает пробел в конце «--> », а при обучении он был, поэтому запрос собран
+        вручную, как в примере авторов (BOS добавляет токенизатор)."""
+        from mlx_lm import generate
+        from mlx_lm.sample_utils import make_sampler
+
+        prompt = f"<|turn>user\n{user}<turn|>\n<|turn>model\n"
+        n = len(self.tokenizer.encode(prompt))
+        out = generate(
+            self.model,
+            self.tokenizer,
+            prompt=prompt,
+            max_tokens=max_tokens or int(n * 1.2) + 16,
+            sampler=make_sampler(0.0),
+        )
+        return out.strip()
 
 
 # ---------- имена ----------
@@ -182,25 +201,212 @@ def _match_labels(original: list[str], proposed: list[int | None]) -> dict[int, 
     return out
 
 
-def relabel(llm: LocalLLM, words: list[Word], chunk_words: int = 80) -> int:
-    """Меняет говорящих у слов на месте; возвращает число изменённых слов.
+@dataclass
+class Chunk:
+    """Один запрос к модели: индексы слов, запрос, ответ и предложенный говорящий для каждого слова."""
 
-    Куски по chunk_words слов; в каждом говорящие нумеруются по порядку появления (как в DiarizationLM),
-    ответ переносится на исходные слова выравниванием (TPST) и сопоставлением номеров (_match_labels)."""
-    content = [w for w in words if not w.is_punct and w.speaker is not None]
-    changed = 0
+    idx: list[int]
+    prompt: str
+    reply: str
+    proposed: list[str | None]
+
+
+def content_words(words: list[Word]) -> list[Word]:
+    return [w for w in words if not w.is_punct and w.speaker is not None]
+
+
+def propose_chat(llm, content: list[Word], chunk_words: int = 80, system: str = RELABEL_SYSTEM) -> list[Chunk]:
+    """Модель общего назначения без дообучения: куски по chunk_words слов, в каждом говорящие нумеруются
+    по порядку появления; ответ переносится на слова (TPST) и номера сопоставляются с исходными метками."""
+    out = []
     for k in range(0, len(content), chunk_words):
         part = content[k : k + chunk_words]
         order = list(dict.fromkeys(w.speaker for w in part))
         if len(order) < 2:
             continue
         ids = {s: i + 1 for i, s in enumerate(order)}
-        reply = llm.chat(RELABEL_SYSTEM, compact(part, ids), max_tokens=4 * len(part) + 64)
+        prompt = compact(part, ids)
+        reply = llm.chat(system, prompt, max_tokens=4 * len(part) + 64)
         labels = transfer([w.text for w in part], parse_compact(reply))
         back = _match_labels([w.speaker for w in part], labels)
-        for w, lab in zip(part, labels, strict=True):
-            new = back.get(lab) if lab is not None else None
-            if new is not None and new != w.speaker:
-                w.speaker = new
-                changed += 1
+        proposed = [back.get(lab) if lab is not None else None for lab in labels]
+        out.append(Chunk(list(range(k, k + len(part))), prompt, reply, proposed))
+    return out
+
+
+ASK_SYSTEM = (
+    "Ниже кусок расшифровки разговора. Метка <spk:N> стоит перед словами говорящего N. "
+    "Для слов в двойных скобках ⟦…⟧ программа не уверена, кто их сказал. По смыслу разговора реши, "
+    "кто из говорящих произнёс слова в скобках. Ответь одним числом — номером говорящего."
+)
+
+
+def doubtful_spans(content: list[Word], threshold: float, max_words: int = 8, bridge: int = 1) -> list[tuple[int, int]]:
+    """Участки сомнительных слов (уверенность ниже threshold); соседние участки через bridge слов
+    склеиваются, участки длиннее max_words пропускаются: длинные куски оставляем акустике."""
+    spans: list[list[int]] = []
+    for i, w in enumerate(content):
+        if w.confidence is not None and w.confidence < threshold:
+            if spans and i - spans[-1][1] <= bridge:
+                spans[-1][1] = i + 1
+            else:
+                spans.append([i, i + 1])
+    return [(a, b) for a, b in spans if b - a <= max_words]
+
+
+def ask_prompt(content: list[Word], a: int, b: int, context: int, ids: dict[str, int]) -> str:
+    """Контекст с метками говорящих; у слов в скобках метки нет, после скобок метка ставится заново
+    (compact начинает каждый кусок с метки)."""
+    left, right = content[max(0, a - context) : a], content[b : b + context]
+    span = " ".join(w.text.strip() for w in content[a:b])
+    parts = [compact(left, ids)] if left else []
+    parts.append(f"⟦{span}⟧")
+    if right:
+        parts.append(compact(right, ids))
+    return " ".join(parts)
+
+
+def propose_ask(
+    llm, content: list[Word], threshold: float, context: int = 40, max_words: int = 8, system: str = ASK_SYSTEM
+) -> list[Chunk]:
+    """Каскад: акустика выбирает сомнительные участки, модель только отвечает, чей это участок.
+    Говорящие нумеруются по порядку появления в окне контекста; ответ — номер одного из них."""
+    out = []
+    for a, b in doubtful_spans(content, threshold, max_words):
+        window = content[max(0, a - context) : b + context]
+        order = list(dict.fromkeys(w.speaker for w in window))
+        if len(order) < 2:
+            continue
+        ids = {s: i + 1 for i, s in enumerate(order)}
+        prompt = ask_prompt(content, a, b, context, ids)
+        reply = llm.chat(system, prompt, max_tokens=8)
+        m = re.search(r"\d+", reply)
+        n = int(m.group()) if m else 0
+        lab = order[n - 1] if 1 <= n <= len(order) else None
+        out.append(Chunk(list(range(a, b)), prompt, reply, [lab] * (b - a)))
+    return out
+
+
+# Формат дообученных моделей DiarizationLM (diarizers-community/DiarizationLM-Gemma-4-E4B-v2):
+# «<speaker:1> слова <speaker:2> слова --> », ответ в том же виде до « [eod]». Говорящие нумеруются
+# по первому появлению на всю запись (не по кускам), куски режутся пополам, пока не станут короче
+# DLM_MAX_CHARS. У авторов 4000 символов английского; русский плотнее (~2,9 символа на токен),
+# поэтому 2500 — чтобы запрос и ответ уложились в 2560 токенов, на которых модель обучалась.
+DLM_MAX_CHARS = 2500
+DLM_SUFFIX = " --> "
+DLM_END = "[eod]"
+
+
+def dlm_text(texts: list[str], ids: list[int]) -> str:
+    out, prev = [], None
+    for t, i in zip(texts, ids, strict=True):
+        if i != prev:
+            out.append(f"<speaker:{i}>")
+            prev = i
+        out.append(t)
+    return " ".join(out)
+
+
+def parse_dlm(reply: str) -> list[tuple[str, int]]:
+    reply = reply.split(DLM_END)[0]
+    out, cur = [], None
+    for tok in re.findall(r"<(?:speaker|spk):(\d+)>|(\S+)", reply):
+        if tok[0]:
+            cur = int(tok[0])
+        elif cur is not None:
+            out.append((tok[1], cur))
+    return out
+
+
+def dlm_segments(texts: list[str], ids: list[int], start: int, end: int, max_chars: int) -> list[tuple[int, int]]:
+    """Как JsonUtteranceReader у авторов: делить пополам, пока текст куска не короче max_chars."""
+    if end - start > 1 and len(dlm_text(texts[start:end], ids[start:end])) + len(DLM_SUFFIX) > max_chars:
+        mid = (start + end) // 2
+        return dlm_segments(texts, ids, start, mid, max_chars) + dlm_segments(texts, ids, mid, end, max_chars)
+    return [(start, end)]
+
+
+def propose_dlm(llm, content: list[Word], max_chars: int = DLM_MAX_CHARS) -> list[Chunk]:
+    order = list(dict.fromkeys(w.speaker for w in content))
+    if len(order) < 2 or len(order) > 10:  # модели DiarizationLM обучены на номерах 1–10
+        return []
+    num = {s: i + 1 for i, s in enumerate(order)}
+    texts = [w.text.strip() for w in content]
+    ids = [num[w.speaker] for w in content]
+    out = []
+    for a, b in dlm_segments(texts, ids, 0, len(content), max_chars):
+        prompt = dlm_text(texts[a:b], ids[a:b]) + DLM_SUFFIX
+        reply = llm.complete(prompt)
+        labels = transfer(texts[a:b], parse_dlm(reply))
+        proposed = [order[lab - 1] if lab is not None and 1 <= lab <= len(order) else None for lab in labels]
+        out.append(Chunk(list(range(a, b)), prompt, reply, proposed))
+    return out
+
+
+def locality_gate(before: list[str], after: list[str], max_span: int, min_span: int = 1) -> list[str]:
+    """LG-TPST авторов: правка модели принимается только на участке подряд изменённых слов не длиннее
+    max_span (стыки реплик, короткие реакции); длинные участки остаются за акустикой."""
+    out = list(before)
+    i, n = 0, len(before)
+    while i < n:
+        if after[i] != before[i]:
+            j = i
+            while j < n and after[j] != before[j]:
+                j += 1
+            if min_span <= j - i <= max_span:
+                out[i:j] = after[i:j]
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def apply_proposals(
+    content: list[Word],
+    chunks: list[Chunk],
+    max_span: int | None = None,
+    max_confidence: float | None = None,
+    min_span: int = 1,
+) -> int:
+    """Меняет говорящих на месте; возвращает число изменённых слов. Сначала шлюз по длине участка
+    (max_span), затем по акустике: правка принимается, только если уверенность в исходном говорящем
+    ниже max_confidence (gigaamx.confidence)."""
+    before = [w.speaker for w in content]
+    after = list(before)
+    for ch in chunks:
+        for i, lab in zip(ch.idx, ch.proposed, strict=True):
+            if lab is not None:
+                after[i] = lab
+    if max_span is not None:
+        after = locality_gate(before, after, max_span, min_span)
+    changed = 0
+    for w, b, a in zip(content, before, after, strict=True):
+        if a == b:
+            continue
+        if max_confidence is not None and w.confidence is not None and w.confidence >= max_confidence:
+            continue
+        w.speaker = a
+        changed += 1
     return changed
+
+
+def relabel(
+    llm,
+    words: list[Word],
+    chunk_words: int = 80,
+    method: str = "chat",
+    max_span: int | None = None,
+    max_confidence: float | None = None,
+) -> int:
+    """Правка говорящих по тексту. method: chat — модель переписывает метки во всём тексте; ask — модель
+    отвечает только про сомнительные участки (каскад); dlm — дообученная модель DiarizationLM."""
+    from .confidence import DOUBT
+
+    content = content_words(words)
+    if method == "dlm":
+        chunks = propose_dlm(llm, content)
+    elif method == "ask":
+        chunks = propose_ask(llm, content, DOUBT)
+    else:
+        chunks = propose_chat(llm, content, chunk_words)
+    return apply_proposals(content, chunks, max_span, max_confidence)

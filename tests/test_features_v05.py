@@ -268,3 +268,53 @@ def test_relabel_survives_renumbering():
     words = [Word("привет", 0, 1, "B"), Word("как", 1, 2, "B"), Word("дела", 2, 3, "A"), Word("хорошо", 3, 4, "A")]
     assert relabel(Fake(), words) == 1
     assert [w.speaker for w in words] == ["B", "B", "B", "A"]
+
+
+def test_locality_gate_keeps_long_runs_acoustic():
+    from gigaamx.llm import locality_gate
+
+    before = ["A"] * 10
+    after = ["B", "B", "A", "A", "B", "B", "B", "B", "B", "B"]
+    # участок из 2 слов принят, из 6 — нет
+    assert locality_gate(before, after, max_span=5) == ["B", "B"] + ["A"] * 8
+
+
+def test_dlm_format_roundtrip_and_segments():
+    from gigaamx.llm import DLM_SUFFIX, dlm_segments, dlm_text, parse_dlm
+
+    texts, ids = ["Привет,", "как", "дела?", "Нормально."], [1, 1, 2, 2]
+    prompt = dlm_text(texts, ids) + DLM_SUFFIX
+    assert prompt == "<speaker:1> Привет, как <speaker:2> дела? Нормально. --> "
+    assert parse_dlm("<speaker:1> Привет, как дела? <speaker:2> Нормально. [eod] мусор") == [
+        ("Привет,", 1),
+        ("как", 1),
+        ("дела?", 1),
+        ("Нормально.", 2),
+    ]
+    segs = dlm_segments(texts * 50, ids * 50, 0, 200, max_chars=300)
+    assert segs[0][0] == 0
+    assert segs[-1][1] == 200
+    assert all(b > a for a, b in segs)
+    assert all(len(dlm_text((texts * 50)[a:b], (ids * 50)[a:b])) + len(DLM_SUFFIX) <= 300 for a, b in segs)
+
+
+def test_apply_proposals_confidence_gate():
+    from gigaamx.llm import Chunk, apply_proposals
+
+    words = [Word("а", 0, 1, "A", confidence=0.95), Word("б", 1, 2, "A", confidence=0.4)]
+    chunks = [Chunk([0, 1], "", "", ["B", "B"])]
+    assert apply_proposals(words, chunks, max_confidence=0.7) == 1
+    assert [w.speaker for w in words] == ["A", "B"]
+
+
+def test_ask_prompt_hides_label_of_doubtful_span():
+    from gigaamx.llm import ask_prompt, doubtful_spans
+
+    ws = [
+        Word("Ты", 0, 1, "A", confidence=0.99),
+        Word("придёшь?", 1, 2, "A", confidence=0.99),
+        Word("Да,", 2, 3, "A", confidence=0.3),
+        Word("конечно.", 3, 4, "B", confidence=0.99),
+    ]
+    assert doubtful_spans(ws, 0.7) == [(2, 3)]
+    assert ask_prompt(ws, 2, 3, 40, {"A": 1, "B": 2}) == "<spk:1> Ты придёшь? ⟦Да,⟧ <spk:2> конечно."
