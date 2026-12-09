@@ -1,0 +1,275 @@
+[
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 1
+ },
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 3
+ },
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 1
+ },
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 4
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 10
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 4
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 40
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 11
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 8
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 17
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 5
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 6
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 171
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 21
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 21
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 1
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 4
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 1
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 140
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 1
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 5
+ },
+ {
+  "set": "synth",
+  "span": "1",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 1
+ },
+ {
+  "set": "synth",
+  "span": "1",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 5
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 6
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 1
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 56
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 6
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 16
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 4
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 15
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 591
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 17
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 5
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 7
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 4
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 8
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 303
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 2
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 21
+ }
+]

@@ -24,9 +24,12 @@ from .export import to_json, to_md, to_srt, to_txt
 from .history import History, Job
 from .pipeline import Progress, Transcriber
 from .types import Aside, Utterance, Word
+from .voices import VoiceStore
 
 PHASES = ["Подготовка", "Диаризация", "Очистка", "Распознавание", "Выравнивание"]
-EXPORT_FORMATS = ("txt", "md", "srt", "json")
+EXPORT_FORMATS = ("txt", "md", "srt", "json", "rttm")
+# что меняет разметку говорящих: после такого пересчёта ручные правки к ней уже не относятся
+DIARIZATION_SETTINGS = ("preset", "num_speakers", "stereo_split")
 
 
 class EventBus:
@@ -109,31 +112,39 @@ def _is_punct(text: str) -> bool:
 
 
 def utterance_parts(u: dict) -> list[dict]:
-    """Текст реплики кусками: слова говорящего и вставки слушателей («угу») по времени."""
+    """Текст реплики кусками: слова говорящего и вставки слушателей («угу») по времени.
+
+    У слов говорящего — время и уверенность в говорящем: окно подсвечивает сомнительные места
+    и по времени переносит выделенные слова другому говорящему."""
     words = list(u.get("words", []))
     while words and _is_punct(words[-1]["text"]):
         words.pop()
-    tokens = [(w["start"], None, w["text"].strip()) for w in words if w["text"].strip()]
-    tokens += [(a["start"], a["speaker"], a["text"]) for a in u.get("asides", [])]
+    tokens = [(w["start"], None, w["text"].strip(), w) for w in words if w["text"].strip()]
+    tokens += [(a["start"], a["speaker"], a["text"], a) for a in u.get("asides", [])]
     tokens.sort(key=lambda t: t[0])
     parts: list[dict] = []
-    for _, aside, text in tokens:
-        if aside is None and parts and "aside" not in parts[-1]:
-            parts[-1]["t"] += " " + text
-        elif aside is None:
-            parts.append({"t": text})
+    for _, aside, text, src in tokens:
+        if aside is not None:
+            parts.append({"aside": aside, "t": text, "s": src["start"], "e": src["end"]})
+            continue
+        word = [text, src["start"], src["end"], src.get("speaker_confidence")]
+        if parts and "aside" not in parts[-1]:
+            parts[-1]["w"].append(word)
         else:
-            parts.append({"aside": aside, "t": text})
+            parts.append({"w": [word]})
     return parts
 
 
 def transcript_view(job: Job) -> dict | None:
+    from .confidence import DOUBT
+
     data = job.result
     if not data:
         return None
     report = data.get("report", {})
     return {
         "duration": data.get("duration"),
+        "doubt": DOUBT,
         "speakers": data.get("speaker_stats", []),
         "utterances": [
             {"speaker": u["speaker"], "start": u["start"], "end": u["end"], "parts": utterance_parts(u)}
@@ -151,6 +162,12 @@ def transcript_view(job: Job) -> dict | None:
                 "backchannel_mode",
                 "notes",
                 "phases",
+                "speaker_hint",
+                "summary",
+                "voice_matches",
+                "name_suggestions",
+                "words_edited",
+                "labels",
             )
         },
     }
@@ -163,7 +180,10 @@ def restore_utterances(data: dict, names: dict[str, str]) -> list[Utterance]:
     out = []
     for u in data.get("utterances", []):
         spk = name(u["speaker"])
-        words = [Word(w["text"], w["start"], w["end"], spk, bool(w.get("overlap"))) for w in u.get("words", [])]
+        words = [
+            Word(w["text"], w["start"], w["end"], spk, bool(w.get("overlap")), w.get("speaker_confidence"))
+            for w in u.get("words", [])
+        ]
         asides = [Aside(name(a["speaker"]), a["text"], a["start"], a["end"]) for a in u.get("asides", [])]
         out.append(Utterance(spk, u["start"], u["end"], words, asides))
     return out
@@ -183,7 +203,13 @@ def render(job: Job, fmt: str) -> str:
         return to_md(utts, job.title)
     if fmt == "srt":
         return to_srt(utts)
+    if fmt == "rttm":
+        return to_rttm(utts, job.title)
     out = copy.deepcopy({k: v for k, v in data.items() if k not in ("speaker_stats", "cache_key")})
+    edits = job.settings.get("edits") or []
+    out["edits"] = edits
+    # для эталона: исправленный человеком вывод системы считается отдельно от разметки с нуля
+    out["labeling"] = "manual-corrected" if edits else "system"
 
     def name(label):
         return job.names.get(label) or label
@@ -196,6 +222,25 @@ def render(job: Job, fmt: str) -> str:
     for m in out.get("report", {}).get("merges", []):
         m["target"] = name(m["target"])
     return json.dumps(out, ensure_ascii=False, indent=1)
+
+
+def to_rttm(utts: list[Utterance], title: str, max_gap: float = 0.5) -> str:
+    """Разметка говорящих по словам (реплики одного говорящего с паузами до max_gap склеены).
+    В RTTM поля разделены пробелами, поэтому пробелы в названии и именах заменены на «_»."""
+    turns: list[list] = []
+    for u in utts:
+        for w in u.words:
+            if w.is_punct:
+                continue
+            if turns and turns[-1][2] == u.speaker and w.start - turns[-1][1] <= max_gap:
+                turns[-1][1] = max(turns[-1][1], w.end)
+            else:
+                turns.append([w.start, w.end, u.speaker])
+    file_id = "_".join(title.split()) or "audio"
+    return "".join(
+        f"SPEAKER {file_id} 1 {a:.3f} {b - a:.3f} <NA> <NA> {'_'.join(spk.split())} <NA> <NA>\n"
+        for a, b, spk in sorted(turns)
+    )
 
 
 def friendly_error(error: Exception) -> str:
@@ -219,6 +264,8 @@ class Worker:
     def config_for(self, settings: dict) -> Config:
         cfg = Config.from_preset(settings.get("preset") or "auto", num_speakers=settings.get("num_speakers"))
         cfg.apply(stereo_split=bool(settings.get("stereo_split")), backchannels=settings.get("backchannels"))
+        cfg.edits = list(settings.get("edits") or [])
+        cfg.voices = VoiceStore().enabled
         if self.models_dir:
             cfg.models_dir = Path(self.models_dir)
         if self.cache_dir:
@@ -233,6 +280,19 @@ class Worker:
 
     def shutdown(self) -> None:
         self.pool.shutdown(wait=False, cancel_futures=True)
+
+    def voice_of(self, job_id: str, speaker: str) -> Future:
+        """Центроид голоса говорящего, пересчитанный из кэша. В историю голоса не пишутся:
+        профиль появляется, только когда человек сам его сохраняет."""
+
+        def work():
+            job = self.history.get(job_id)
+            res = Transcriber(self.config_for(job.settings)).run(job.source, key=job.cache_key)
+            if speaker not in res.centroids:
+                raise RuntimeError("У этого говорящего слишком мало речи, чтобы запомнить голос")
+            return res.centroids[speaker]
+
+        return self.pool.submit(work)
 
     def _publish_job(self, job_id: str) -> None:
         job = self.history.get(job_id)

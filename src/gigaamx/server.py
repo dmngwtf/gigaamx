@@ -29,9 +29,19 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from .config import default_cache_dir, default_data_dir, default_models_dir
+from .edits import validate as validate_edit
 from .history import History, Job
-from .jobs import EventBus, ModelDownloads, Worker, environment, render, transcript_view
+from .jobs import (
+    DIARIZATION_SETTINGS,
+    EventBus,
+    ModelDownloads,
+    Worker,
+    environment,
+    render,
+    transcript_view,
+)
 from .pipeline import wav_path
+from .voices import VoiceStore
 
 WEB_DIR = Path(__file__).parent / "web"
 # что WebKit играет сам; остальное (ogg, opus, wma, mkv…) — из нормализованного WAV в кэше
@@ -61,12 +71,25 @@ class Tuning(BaseModel):
     backchannels: Literal["compact", "drop", "keep"] = "compact"
 
 
+class Edits(BaseModel):
+    edits: list[dict] = Field(max_length=2000)
+
+
+class VoiceSettings(BaseModel):
+    enabled: bool
+
+
+class VoiceSave(BaseModel):
+    speaker: str = Field(min_length=1, max_length=80)
+    name: str = Field(min_length=1, max_length=60)
+
+
 class Names(BaseModel):
     names: dict[str, str]
 
 
 class ExportRequest(BaseModel):
-    format: Literal["txt", "md", "srt", "json"]
+    format: Literal["txt", "md", "srt", "json", "rttm"]
 
 
 class DownloadRequest(BaseModel):
@@ -213,17 +236,76 @@ def create_app(
         history.update(job_id, status="queued", error=None)
         return submit(get_job(job_id))
 
-    @app.post("/api/jobs/{job_id}/tune")
-    async def tune(job_id: str, req: Tuning) -> dict:
-        job = get_job(job_id)
+    async def recompute(job: Job, settings: dict) -> dict:
         if job.status != "done":
             raise HTTPException(409, "Расшифровка ещё не готова")
         started = time.perf_counter()
         try:
-            await asyncio.wrap_future(worker.tune(job_id, req.model_dump()))
+            await asyncio.wrap_future(worker.tune(job.id, settings))
         except RuntimeError as e:
             raise HTTPException(422, str(e)) from e
-        return {**job_view(get_job(job_id)), "tuned_in": round(time.perf_counter() - started, 2)}
+        return {**job_view(get_job(job.id)), "tuned_in": round(time.perf_counter() - started, 2)}
+
+    @app.post("/api/jobs/{job_id}/tune")
+    async def tune(job_id: str, req: Tuning) -> dict:
+        job = get_job(job_id)
+        settings = req.model_dump()
+        edits = job.settings.get("edits") or []
+        # правки ссылаются на разметку говорящих; другая разметка — правки к ней не относятся
+        changed = any(settings[k] != job.settings.get(k) for k in DIARIZATION_SETTINGS)
+        settings["edits"] = [] if changed else edits
+        view = await recompute(job, settings)
+        return {**view, "edits_dropped": len(edits) if changed else 0}
+
+    @app.put("/api/jobs/{job_id}/edits")
+    async def set_edits(job_id: str, req: Edits) -> dict:
+        job = get_job(job_id)
+        if job.settings.get("stereo_split"):
+            raise HTTPException(409, "В стерео-режиме говорящий задан каналом: правки не нужны")
+        try:
+            edits = [validate_edit(e) for e in req.edits]
+        except (KeyError, TypeError, ValueError) as e:
+            raise HTTPException(422, f"Неверная правка: {e}") from e
+        return await recompute(job, {**job.settings, "edits": edits})
+
+    @app.get("/api/voices")
+    def voices() -> dict:
+        store = VoiceStore()
+        return {"enabled": store.enabled, "profiles": store.list()}
+
+    @app.put("/api/voices")
+    def voices_settings(req: VoiceSettings) -> dict:
+        VoiceStore().set_enabled(req.enabled)
+        return voices()
+
+    @app.delete("/api/voices")
+    def voices_forget_all() -> dict:
+        VoiceStore().delete_all()
+        return voices()
+
+    @app.delete("/api/voices/{profile_id}")
+    def voices_forget(profile_id: str) -> dict:
+        if not VoiceStore().delete(profile_id):
+            raise HTTPException(404, "Нет такого голоса")
+        return voices()
+
+    @app.post("/api/jobs/{job_id}/voices")
+    async def voices_save(job_id: str, req: VoiceSave) -> dict:
+        job = get_job(job_id)
+        store = VoiceStore()
+        if not store.enabled:
+            raise HTTPException(409, "Узнавание голосов выключено")
+        try:
+            embedding = await asyncio.wrap_future(worker.voice_of(job.id, req.speaker))
+        except RuntimeError as e:
+            raise HTTPException(422, str(e)) from e
+        store.add(req.name.strip(), embedding)
+        return voices()
+
+    @app.post("/api/jobs/{job_id}/voices/match")
+    async def voices_match(job_id: str) -> dict:
+        job = get_job(job_id)
+        return await recompute(job, dict(job.settings))
 
     @app.put("/api/jobs/{job_id}/names")
     def set_names(job_id: str, req: Names) -> dict:

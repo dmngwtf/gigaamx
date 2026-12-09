@@ -101,8 +101,12 @@ def plan_phantom_merges(
             break
         u = _unit(p.centroid) if p.n_embeddings >= cfg.phantom_min_embeddings else None
         if u is None:
-            plans.append(MergePlan(p.label, "контекст", None, None))
-            remaining -= 1
+            if cfg.phantom_context:
+                plans.append(MergePlan(p.label, "контекст", None, None))
+                remaining -= 1
+            continue
+        if not cfg.phantom_voice:
+            valid.append(p)
             continue
         sims = [(float(u @ uv), v.label) for v in valid if (uv := _unit(v.centroid)) is not None]
         best = max(sims) if sims else None

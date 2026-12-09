@@ -5,6 +5,9 @@ from __future__ import annotations
 import dataclasses
 from dataclasses import dataclass, field
 
+from .hint import format_hint
+from .summary import Summary, format_summary
+
 BACKCHANNEL_MODES = {"compact": "свёрнуты во вставки", "drop": "убраны", "keep": "оставлены"}
 
 
@@ -42,6 +45,12 @@ class Report:
     asr_collapsed: int = 0
     stereo_bleed_dropped: int = 0
     device: str = ""
+    speaker_hint: dict | None = None  # {"likely": 3, "possible": 4, "plateaus": [...]}
+    words_edited: int = 0
+    voice_matches: list[dict] = field(default_factory=list)  # [{"speaker", "name", "similarity"}]
+    summary: dict = field(default_factory=dict)  # gigaamx.summary.Summary
+    name_suggestions: list[dict] = field(default_factory=list)  # [{"speaker", "name", "quote", "start", ...}]
+    labels: dict = field(default_factory=dict)  # «Спикер N» → внутренняя метка (на неё ссылаются правки)
     phases: list[Phase] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -57,7 +66,10 @@ class Report:
                 f"эхо соседнего канала убрано: {self.stereo_bleed_dropped} слов"
             )
         else:
-            lines.append(f"Спикеры: {self.speakers_raw} → {self.speakers_final}")
+            hint = format_hint(self.speaker_hint)
+            lines.append(
+                f"Спикеры: {self.speakers_raw} → {self.speakers_final}" + (f" (по голосам {hint})" if hint else "")
+            )
             for m in self.merges:
                 why = (
                     f"голос похож ({_num(m['similarity'], 2)})"
@@ -79,6 +91,14 @@ class Report:
                 f"слов переназначено: {self.words_reassigned}"
             )
         lines.append(" · ".join(details))
+        if self.words_edited:
+            lines.append(f"Ручные правки: говорящий изменён у {self.words_edited} слов")
+        for x in self.name_suggestions:
+            lines.append(f"Похоже, {x['speaker']} — {x['name']}: «{x['quote']}»")
+        for m in self.voice_matches:
+            lines.append(f"Узнан по голосу: {m['speaker']} — {m['name']} ({_num(m['similarity'], 2)})")
+        if self.summary:
+            lines += format_summary(Summary(**self.summary))
         asr = f"ASR {self.asr_model}: {self.asr_chunks} кусков, самый длинный {_num(self.asr_longest_chunk)} с"
         dropped = sum(self.asr_dropped.values())
         if dropped or self.asr_collapsed:

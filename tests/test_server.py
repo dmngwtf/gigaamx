@@ -61,12 +61,72 @@ def test_job_runs_through_pipeline_and_lands_in_history(client, fake_models):
     assert job["speakers"] == 2
     t = job["transcript"]
     assert [u["speaker"] for u in t["utterances"]] == ["Спикер 1", "Спикер 2"]
-    assert t["utterances"][0]["parts"] == [{"t": "Мы закончили отчёт и сегодня отправим его клиенту."}]
+    (part,) = t["utterances"][0]["parts"]
+    assert " ".join(w[0] for w in part["w"]) == "Мы закончили отчёт и сегодня отправим его клиенту."
+    assert all(len(w) == 4 for w in part["w"])  # текст, начало, конец, уверенность в говорящем
     assert [s["label"] for s in t["speakers"]] == ["Спикер 1", "Спикер 2"]
     assert sum(s["share"] for s in t["speakers"]) == pytest.approx(1, abs=0.01)
     assert t["report"]["merges"][0]["target"] == "Спикер 1"  # фантом слит
     listed = client.get("/api/jobs").json()
     assert [j["id"] for j in listed] == [job["id"]]
+
+
+def test_edits_move_words_and_tune_drops_them(client, fake_models):
+    src, _ = fake_models
+    job = open_file(client, src)
+    labels = job["transcript"]["report"]["labels"]
+    raw2 = labels["Спикер 2"]
+    # «и сегодня» (1,5–2,4 с) — Спикеру 2
+    res = client.put(
+        f"/api/jobs/{job['id']}/edits",
+        json={"edits": [{"op": "move", "start": 1.5, "end": 2.4, "to": raw2}]},
+        headers=HDR,
+    )
+    assert res.status_code == 200, res.text
+    view = res.json()
+    assert view["settings"]["edits"] == [{"op": "move", "start": 1.5, "end": 2.4, "to": raw2}]
+    assert view["transcript"]["report"]["words_edited"] == 2
+    assert [u["speaker"] for u in view["transcript"]["utterances"]] == ["Спикер 1", "Спикер 2", "Спикер 1", "Спикер 2"]
+    exported = client.post(f"/api/jobs/{job['id']}/export", json={"format": "json"}, headers=HDR).json()
+    data = json.loads(Path(exported["path"]).read_text(encoding="utf-8"))
+    assert data["labeling"] == "manual-corrected"
+    assert len(data["edits"]) == 1
+    rttm = client.post(f"/api/jobs/{job['id']}/export", json={"format": "rttm"}, headers=HDR).json()
+    lines = Path(rttm["path"]).read_text(encoding="utf-8").splitlines()
+    assert lines[0].startswith("SPEAKER встреча 1 0.000 ")
+    assert lines[0].split()[7] == "Спикер_1"
+    # другое число говорящих — другая разметка: правки сбрасываются
+    res = client.post(f"/api/jobs/{job['id']}/tune", json={**job["settings"], "num_speakers": 3}, headers=HDR)
+    assert res.json()["edits_dropped"] == 1
+    assert res.json()["settings"]["edits"] == []
+
+
+def test_bad_edit_is_rejected(client, fake_models):
+    src, _ = fake_models
+    job = open_file(client, src)
+    res = client.put(f"/api/jobs/{job['id']}/edits", json={"edits": [{"op": "split"}]}, headers=HDR)
+    assert res.status_code == 422
+
+
+def test_voices_opt_in_save_and_forget(client, fake_models):
+    src, _ = fake_models
+    job = open_file(client, src)
+    assert client.get("/api/voices").json() == {"enabled": False, "profiles": []}
+    body = {"speaker": "Спикер 1", "name": "Анна"}
+    assert client.post(f"/api/jobs/{job['id']}/voices", json=body, headers=HDR).status_code == 409  # без согласия
+    assert client.put("/api/voices", json={"enabled": True}, headers=HDR).json()["enabled"] is True
+    saved = client.post(f"/api/jobs/{job['id']}/voices", json=body, headers=HDR).json()
+    assert [p["name"] for p in saved["profiles"]] == ["Анна"]
+    assert "embedding" not in saved["profiles"][0]
+    view = client.post(f"/api/jobs/{job['id']}/voices/match", headers=HDR).json()
+    assert [(m["speaker"], m["name"]) for m in view["transcript"]["report"]["voice_matches"]] == [("Спикер 1", "Анна")]
+    assert client.delete("/api/voices", headers=HDR).json()["profiles"] == []
+
+
+def test_report_carries_name_suggestions(client, fake_models):
+    src, _ = fake_models
+    job = open_file(client, src)
+    assert job["transcript"]["report"]["name_suggestions"] == []  # в тестовом диалоге имён нет
 
 
 def test_same_file_opens_existing_job(client, fake_models):
@@ -232,7 +292,11 @@ def test_utterance_parts_keep_asides_in_time_order_and_drop_trailing_dash():
         ],
         "asides": [{"speaker": "Спикер 2", "text": "угу", "start": 1.0, "end": 1.2}],
     }
-    assert utterance_parts(u) == [{"t": "Значит,"}, {"aside": "Спикер 2", "t": "угу"}, {"t": "договорились."}]
+    assert utterance_parts(u) == [
+        {"w": [["Значит,", 0.0, 0.4, None]]},
+        {"aside": "Спикер 2", "t": "угу", "s": 1.0, "e": 1.2},
+        {"w": [["договорились.", 2.0, 2.6, None]]},
+    ]
 
 
 def test_render_json_renames_asides_and_history_roundtrip(tmp_path):

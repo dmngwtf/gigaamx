@@ -53,13 +53,17 @@ class DiarizationConfig:
 @dataclass
 class CleanupConfig:
     phantoms: bool = True
+    phantom_voice: bool = True  # слияние по сходству голоса
+    phantom_context: bool = True  # слияние по соседним репликам, когда эмбеддинг ненадёжен
     # Кандидат в фантомы: меньше этой доли речи или ни одной реплики длиннее phantom_short_turn.
     phantom_max_share: float = 0.10
     phantom_short_turn: float = 1.0
     phantom_short_turn_max_share: float = 0.25  # собеседник с ответами «да/нет» на четверть звонка — не фантом
-    # Слияние по голосу. На эталонной записи фантом имел сходство 0,68 с «хозяином»,
-    # а живой тихий участник — 0,57: порог взят ближе к фантому, ошибка «слить живого» дороже.
-    phantom_min_cosine: float = 0.65
+    # Слияние по голосу. dev-часть эталона (bench/study.py → phantom): фантомы похожи на своего говорящего
+    # на 0,55–0,72, живые тихие участники на ближайшего — на 0,20–0,44; перекрёстная проверка выбрала 0,50.
+    # Взято 0,60: на dev почти та же ошибка, а живой тихий участник с 0,57 из записи, по которой
+    # подбирались пороги 0.4, остаётся отдельным — слить живого дороже, чем оставить фантома.
+    phantom_min_cosine: float = 0.60
     phantom_min_embeddings: int = 3  # меньше — эмбеддинг ненадёжен, решает контекст
     context_window: float = 3.0
     # Реплики короче 0,1 с не вмещают слова; перескок A–B–A с B ≤ 0,25 с — артефакт
@@ -104,6 +108,11 @@ class Config:
     stereo_split: bool = False
     stereo_bleed_db: float = 6.0
     names: list[str] = field(default_factory=list)
+    edits: list[dict] = field(default_factory=list)  # ручные правки говорящих (gigaamx.edits)
+    voices: bool = False  # узнавать говорящих по сохранённым голосовым профилям (gigaamx.voices)
+    # подсказка числа говорящих (gigaamx.hint): на dev угадывала чаще выбора pyannote, на test реже —
+    # поэтому выключена по умолчанию (docs/report.md)
+    speaker_hint: bool = False
     models_dir: Path = field(default_factory=default_models_dir)
     cache_dir: Path = field(default_factory=default_cache_dir)
     use_cache: bool = True

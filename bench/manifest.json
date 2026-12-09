@@ -1,0 +1,2678 @@
+{
+ "version": 1,
+ "data_dir": "$GIGAAMX_BENCH_DATA (по умолчанию ~/.cache/gigaamx-bench)",
+ "sources": {
+  "cv17-ru-test": {
+   "repo": "fixie-ai/common_voice_17_0",
+   "revision": "34f78a43893414e7b6e271ba94c1d5e05f18b239",
+   "license": "CC0-1.0",
+   "url": "https://commonvoice.mozilla.org/datasets",
+   "files": {
+    "ru/test-00000-of-00008.parquet": "d51fa4e9a3715a729876396b265c3073c146d88eec391010713715b57bcdd31d",
+    "ru/test-00001-of-00008.parquet": "565188db79acdbcec9f10f228c4a12f72ebc1495cf4623e10325f415a39fdfe1",
+    "ru/test-00002-of-00008.parquet": "a20d8306d2a533fec47336d199bcd383712eaf76c51d2406159568d825e49fab",
+    "ru/test-00003-of-00008.parquet": "dee9afcfe97e6e3388e57a3c9914365b951e0a693ab10ecc4e99af3e6883ac32",
+    "ru/test-00004-of-00008.parquet": "b41c8416ce3b7b54cf5c61435e1de54634508f306e00915c0e3ba2b57855e796",
+    "ru/test-00005-of-00008.parquet": "9c1b1bf8e42c818681875d3a78c2c628e39cc232e7dbb8e137c308ee2d6c0559",
+    "ru/test-00006-of-00008.parquet": "de3792ec9b9c8a6357cc31ebc755402f75141a3cf835102421bc2560fb389333",
+    "ru/test-00007-of-00008.parquet": "c9305c25b1ac8c18a5a3dd557cb2e0480f725149c25c6e84816de5207f6375d2"
+   }
+  },
+  "ruls-test": {
+   "repo": "istupakov/russian_librispeech",
+   "revision": "a519c986bb3342cc8136d3d14e5ad8a4f1e1a2bd",
+   "license": "Public Domain (USA)",
+   "url": "https://www.openslr.org/96/",
+   "files": {
+    "data/test-00000-of-00001.parquet": "1b35ad3cf42481a81ac5f9b69ea8533923ae79b12dc5f005173401b5c08445d1"
+   }
+  },
+  "datahive-calls": {
+   "repo": "datahiveai/russian-conversations-sample",
+   "revision": "1d22534f5a9ef4a377bc42faeb456d456ce29850",
+   "license": "CC-BY-4.0",
+   "url": "https://huggingface.co/datasets/datahiveai/russian-conversations-sample",
+   "files": {
+    "preview/metadata.jsonl": "c5118393782ae5988165f6fb705ddbdb1ff1713a914b703336a6517be2c593e9",
+    "preview/ru_000001.mp3": "d83967d4e62f9214eba0aab72c2d5aac4638c5b2b34ca619907b2101c2894d8f",
+    "preview/ru_000002.mp3": "89fa89a61b8564b6261498f4c1ee3cf8cc5982f122caa126ca9cae0a2a64415d",
+    "preview/ru_000003.mp3": "a1149d132ddca22a70de658cca59e609b4595df74855b074b2d1ed9cf6889d7f",
+    "preview/ru_000004.mp3": "52cd538d26671160492657e54b4cb70dc7f454e15cdd3dd01f679afd7a4b5d21",
+    "preview/ru_000005.mp3": "c86ceb01cef6337f2738d45fcca703ddc88c82bceab5be8195d7dbff0cad4a45",
+    "preview/ru_000006.mp3": "579b2c44aff45522a7a665c92c86ee0b797417fdbc73166f49214b791a12428f",
+    "preview/ru_000007.mp3": "c9b4d949b4fc3ad2becd516b0394ef14a15a7b39c8b190cf6d429534dd595170",
+    "preview/ru_000008.mp3": "591495fc0ecd605b3fa0336cc22f1299195de154b0628abb74ad6375c7a61ed1",
+    "preview/ru_000009.mp3": "1966945b3fd4c38460533a7c05a2e7f64d96343dd86d1a6e4a746799c3374a42",
+    "preview/ru_000010.mp3": "5561f59008a6df48f705217cccd0b7609a97dc22560d6d8a5698c368f5338415",
+    "preview/ru_000011.mp3": "b1aa350f145a96a3f6a03d8dab708bd89d3ebed62c971ed3ec34d24caad69481",
+    "preview/ru_000012.mp3": "411a28a502bd16069d5d3b64431074f1504f41c720f3e439562d7e6ffdaf815b",
+    "preview/ru_000013.mp3": "1f26c64336790dac354e1913183e8e8f8603feea4ee9a6fe78c2e2825d85aaf6",
+    "preview/ru_000014.mp3": "fd0b16ab3b13401fc8d3d03ffe50e02f72cc35d75b4e815f2a20ae3c053a68d1",
+    "preview/ru_000015.mp3": "04edb9ff4b5ff67cea9a54c0b7a22ca959db0a6230ce74fd7ad23585e55b0d99",
+    "preview/ru_000016.mp3": "734e6c14a4c46f41975ef2b35c7538d2efaf3fe57b4b889c6d1b416a0ece4a2f",
+    "preview/ru_000017.mp3": "2e0413e1165cb4321ff541579b57c9ed425ebc8a545b339dc1f9c86fa51dd015",
+    "preview/ru_000018.mp3": "2ce39189b329ccc048f008d1a0df235e6dc8a98d0a416c8f94d6c50ee44816b3",
+    "preview/ru_000019.mp3": "380486e00997f8341167525b2e8d6fd26225c02e1c0d171bff88021d3cde4067",
+    "preview/ru_000020.mp3": "fbf85f3dde6ce25b1ca92e59d06a0d44577c53db9ca2b80f57fe7e2c0740cdaa"
+   }
+  }
+ },
+ "recordings": [
+  {
+   "id": "live-dev-01",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000001.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 401.089,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "2059d775710578810028bf793827b2331293b11eef789150686bba653af76aa9",
+    "rttm": "8e25e70b74e882cd3b3e1d35199b48592ce9f09626e3fb77a3ce51b1d72760ad",
+    "ref": "4dbfbe7080b1739e672e78051647ab9650cb1a91d9dea1e408139c1f5b07cd3b"
+   },
+   "params": {
+    "turns_per_minute": 4.8,
+    "overlap_percent": 15,
+    "speech_balance_percent": 26.1
+   },
+   "private": false
+  },
+  {
+   "id": "live-dev-02",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000003.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 659.425,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "2783df710bb449a57051d8043bf89095b6ba977349e06958587ec55fd403bc2f",
+    "rttm": "5a4c0fdf4e280007dede1d5e630c2356f6fd271987f1b803806aa77be99d8bca",
+    "ref": "b101fd0fa2cd09a1143790e3ac7fc0159125ab3491a33194ac8ce67cf47b3739"
+   },
+   "params": {
+    "turns_per_minute": 7.2,
+    "overlap_percent": 15.3,
+    "speech_balance_percent": 36
+   },
+   "private": false
+  },
+  {
+   "id": "live-dev-03",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000005.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 356.641,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "cdb981b7d49450a3f00c361443a4e1a937d178050164ea60380deb99e12a4960",
+    "rttm": "1a98fc66c4b473e956911df9b42110b6b26c71beb1458988c0d1b48c494aa7d4",
+    "ref": "fce53f1d48cc35cab9e164372370a49c2a36ca6bfd3097de048be7fcc2714d0d"
+   },
+   "params": {
+    "turns_per_minute": 11.4,
+    "overlap_percent": 19.2,
+    "speech_balance_percent": 37.5
+   },
+   "private": false
+  },
+  {
+   "id": "live-dev-04",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000007.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 238.105,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "74add1b9db6ad798789b9975c7fedff055f066038c009aa6be9ab657bd241dd7",
+    "rttm": "609e8e08ed5ef5ebf24cdbe2873e779eaabc560e8ad123dc8ca5eb2d94e65491",
+    "ref": "d6a3270aa3e4ec2b61a0948f7daa773046e70f24d9e08187968ba1c3308e0b28"
+   },
+   "params": {
+    "turns_per_minute": 17.2,
+    "overlap_percent": 13.9,
+    "speech_balance_percent": 39.9
+   },
+   "private": false
+  },
+  {
+   "id": "live-dev-05",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000009.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 611.089,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "22211cd1a6263c17c2f48f3832e2cbfdcbbced9c2c54975b984406b7f9b33173",
+    "rttm": "ed78fe6a7b46664f759be18d7d5473c6ba7b3bb5ec1316cb7d6324ed8a4b70a5",
+    "ref": "db4c0a7e8bba7c24316af219eff6d1700df4f7fee9adbe8715a8661bd5e7e5d9"
+   },
+   "params": {
+    "turns_per_minute": 10,
+    "overlap_percent": 15.1,
+    "speech_balance_percent": 43
+   },
+   "private": false
+  },
+  {
+   "id": "live-dev-06",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000011.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 633.073,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "6c14d8849c293644536241ba4528e24f405c95a4f70c08530c485023c92799bd",
+    "rttm": "5127449735105a719b2b9b29e7c1f28406c1e489003cf85c271e54958ab5e75e",
+    "ref": "da5d63cecaf186e0de9ddde5fee0835248a48d7fa05d854e6273e5b44b820c11"
+   },
+   "params": {
+    "turns_per_minute": 8.8,
+    "overlap_percent": 14.1,
+    "speech_balance_percent": 26.3
+   },
+   "private": false
+  },
+  {
+   "id": "live-dev-07",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000013.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 200.137,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "3c9e2d31be5b53ea4b1805ce44ecca44449cc05daebf97c2ac6f9378e4c68565",
+    "rttm": "7fde19870a545065941410b076cd9e1d17d216343be2ccb44ff5ca12d718d4c2",
+    "ref": "50f023c6332f74928652556a7482708cb58a3bca41765a13495de977e4853f5c"
+   },
+   "params": {
+    "turns_per_minute": 12.8,
+    "overlap_percent": 11.7,
+    "speech_balance_percent": 20.4
+   },
+   "private": false
+  },
+  {
+   "id": "live-dev-08",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000015.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 550.537,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "74e2e531753066755f26ded76cd063eb082533426736b70b3dc0b299ee5533d5",
+    "rttm": "d7cb2b538ec41ebee70d714f7bb53c640161766c4083c58d80f1deb5aefb09be",
+    "ref": "79d2e5cc2a1963df25d584371a71bb9412dadbb7fc3b88914ad06f8a0980b165"
+   },
+   "params": {
+    "turns_per_minute": 9.1,
+    "overlap_percent": 18.1,
+    "speech_balance_percent": 30.2
+   },
+   "private": false
+  },
+  {
+   "id": "live-dev-09",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000017.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 230.737,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "624a7341d243e2dbb805be2fd675775d0e592b360fdb23e792bbf7c0f65a6d34",
+    "rttm": "2bdbe2e6a03679709a4932e845d2e5c827b1a5610e6414221f26ae792c709725",
+    "ref": "64f4c9b9f41d07bac873c545c5ce08f34ba779588dfc79b061470da82dc09515"
+   },
+   "params": {
+    "turns_per_minute": 13.6,
+    "overlap_percent": 15.4,
+    "speech_balance_percent": 33.6
+   },
+   "private": false
+  },
+  {
+   "id": "live-dev-10",
+   "set": "live",
+   "split": "dev",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000019.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 1162.993,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "768e7e7186a0efb9317f99dd7e5deadb6f670f359d2ccd21ae7a4d785e27a1e3",
+    "rttm": "6c19999525ab2f3df1133007aab19678f3ba78f75904d6b3a449013d4521ca92",
+    "ref": "4456aff4531de199c580095bd5ebc86d215f46922475c15380652bddd36b6649"
+   },
+   "params": {
+    "turns_per_minute": 5.1,
+    "overlap_percent": 8.5,
+    "speech_balance_percent": 28.4
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-01",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000002.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 169.033,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "7ace5e68eab8040922172abbd8f8a516f06facadf4cb70fd57c454b3eecf503c",
+    "rttm": "476c73084906aea7a3b346489759fc5dd2372eb3edf95618e7e2328a39eabdf0",
+    "ref": "36cf1726e1012b148c012e4fa1cbc5333c0cb06a70a419e8d8f528c569147997"
+   },
+   "params": {
+    "turns_per_minute": 12.9,
+    "overlap_percent": 20,
+    "speech_balance_percent": 47.7
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-02",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000004.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 219.505,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "7bd746a1cf561887e02cf5e3c306f0dcabc36dc832d717c0213b9413f60a6551",
+    "rttm": "43966935210de2493bf946189ee3411fa83e24a77629b02bb75556070a427c2f",
+    "ref": "c6d96c460854157e394f57605e257b0b81a84c4e52d51d29503e2d8fcd00b269"
+   },
+   "params": {
+    "turns_per_minute": 11.9,
+    "overlap_percent": 18.7,
+    "speech_balance_percent": 30.2
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-03",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000006.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 359.689,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "be8a4fa1b2969db0d5bfbc18455adf45d8e758891b3d4a03e686d660013982bb",
+    "rttm": "89806ae3ff78f1f06764b914406a12e60540a9028f40f098976044c75f5ffb07",
+    "ref": "ea31282bc69ac14b76ac485e176b4451bea7175e8b588c9580c6891c8bf2292f"
+   },
+   "params": {
+    "turns_per_minute": 10.8,
+    "overlap_percent": 16.9,
+    "speech_balance_percent": 37
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-04",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000008.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 678.049,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "da96ddee17965a0ce880e34db7ac439db1324b06c8b72f0610b711d992bcd86e",
+    "rttm": "ca7714d66ab83746164173940f15fe0871ca55c2e5c68764b7f2080b5a3dd785",
+    "ref": "c5d231931c752832dd1dbb63c5be0bb04e1b579aad9c6a688bd5fe6a46b5f5b1"
+   },
+   "params": {
+    "turns_per_minute": 10.5,
+    "overlap_percent": 13,
+    "speech_balance_percent": 34.5
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-05",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000010.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 2129.065,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "f4d833bf48810ce110839f2c32bc4b58b1fc4533818d7ba86ba4268ad1697f6c",
+    "rttm": "09dbc53952447de8dc05796f0af980aee56c1953757deac176bcfb41545e477e",
+    "ref": "e9554e60d49d13b5228453ba17769235f6b35fa8edbd1b2728289d8b72b43a11"
+   },
+   "params": {
+    "turns_per_minute": 8.2,
+    "overlap_percent": 11.4,
+    "speech_balance_percent": 46.3
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-06",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000012.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 415.537,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "a41be01b6d3032fb47f6e565e04bd48ddce91c4d45a4bb9e7fc274645b0a46d3",
+    "rttm": "f679d77416478ac7688d8b76868b9da82f6ffacbae9d0bcb500c3d822a048b75",
+    "ref": "d5313448700b4242001f19a099c42716ad41ecd11de435dc4a59f6a03a6ba2a8"
+   },
+   "params": {
+    "turns_per_minute": 10.4,
+    "overlap_percent": 10.9,
+    "speech_balance_percent": 48.2
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-07",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000014.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 153.841,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "3d991644bd381025b1cee17422daeb12a7c7231c9737cab8b110ffec9b2dd02e",
+    "rttm": "39c7cb2b5904dc5e607e8d59f17483ccf96963f024e4d0f834dd105041cb671b",
+    "ref": "3f86c4797b6a9d64a2b146142956e54497499084820c49c3ab5a51521df70c19"
+   },
+   "params": {
+    "turns_per_minute": 4.8,
+    "overlap_percent": 4.9,
+    "speech_balance_percent": 30.6
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-08",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000016.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 809.017,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "4114aab397a220fb57e90afa1c0426b5fb73e60841201e3c678016ac9a2d4857",
+    "rttm": "8da8f9cbc72b82fe7dc546c5f0c247d44661cf879727b8c844988c8ff7c34be0",
+    "ref": "9e98d8aeb7f875c9b6319eb0ec6106c534658c050f0ab5735ae915cc4750016d"
+   },
+   "params": {
+    "turns_per_minute": 7.1,
+    "overlap_percent": 10.1,
+    "speech_balance_percent": 25.3
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-09",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000018.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 469.465,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "bb2981c64535156d32d278d3f995a6b30f4bbb35cba8a7b909832e9f8d4cb675",
+    "rttm": "5ca2eaed67843820ade3b6a6e3fe04288a7ff9e2d7844fcf8f5127c545c831cc",
+    "ref": "a8660a27cc02aad92b5f54b86fec1adfa8c7f097a3fca216ce6c5fea3548334f"
+   },
+   "params": {
+    "turns_per_minute": 7.9,
+    "overlap_percent": 16.5,
+    "speech_balance_percent": 39.8
+   },
+   "private": false
+  },
+  {
+   "id": "live-test-10",
+   "set": "live",
+   "split": "test",
+   "source": "datahiveai/russian-conversations-sample@1d22534f5a/ru_000020.mp3",
+   "license": "CC-BY-4.0",
+   "labeling": "channel-vad+asr-uncorrected",
+   "duration": 428.737,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "6062d279f9bb256917a7b899b4386bd586c822e2656915b6e534282f80c1dd17",
+    "rttm": "caa31124015e184423be5d0751297ed9ad7cc0f61f2f8bce221bfb5a859679df",
+    "ref": "b8dfd6c3d04bf3cf1fb35eb9c4cb265e4843cfe076be5d99fa9c58fcd40474e3"
+   },
+   "params": {
+    "turns_per_minute": 10.1,
+    "overlap_percent": 18.7,
+    "speech_balance_percent": 45
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-01",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 80.858,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "5e48a6f2839ea4d9a7e5177a4b70576dffd1c0fadf1ca9042cff48fdccf82aed",
+    "rttm": "cda8b48f0a4f219019ae8fc64a040325697061a3e6bc0f556106620fa764d882",
+    "ref": "da6bef6e0e419c4ad151e46f1c3cad2e7322ab24bfd3b1a3c20ee55ae840ffa8"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 2.0,
+    "duration": 168.6,
+    "seed": 1815010316
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-02",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 73.605,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "e2b73f43eecbec4e9fc4083c7214d505934f6f22d30d40a038a9c2d1c950343e",
+    "rttm": "64b5ceee01432380d8bd61752511beb908a776a6e05e3efbe39c02e21c20af1a",
+    "ref": "5c016e68bbce52aae4f589b30e9c1fe2c386062ea7b256885f701ccb8697c1dd"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 2.0,
+    "duration": 161.7,
+    "seed": 1168139413
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-03",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 121.308,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "634e8f680edb0392ffc2726b6beeb962e1b61966d72029c7f2c8e9cbde81d729",
+    "rttm": "3f8046e6b46e8838da97fc634c9a4c1e13964cb754f8ee6b13464e6d14067dd3",
+    "ref": "6cd44eb41a4b3570d758a98f9007231db68bfab222a1a2888fdfd49c1024a0fa"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 5.0,
+    "duration": 176.9,
+    "seed": 1486308082
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-04",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 113.231,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "f88bad260490373a0e98fea0a18595e66336bff51c7793da84853ceb4992a9a6",
+    "rttm": "6e74b964bee57d889789b91bee7fa10e79ea1a955b9e6bb36734aba1f192f4ff",
+    "ref": "2cdcb6c768ebc0958db37611c0863fe78d1075e800de35f9803809c1e6229704"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 5.0,
+    "duration": 193.7,
+    "seed": 1949244603
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-05",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 114.394,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "dfde3354170e229255dd602e9d84606ca6c278677c1ee3acd43723719af2c349",
+    "rttm": "db8a2bfa6e9145c2a24fda23f5b36600f7a01e19ab184e7fe05c251ebab92f8a",
+    "ref": "b53643238bdf33219116e33d600d13f053146774bff3fe728480694a71b8e694"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 2.0,
+    "duration": 167.2,
+    "seed": 809429476
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-06",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 114.957,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "b0da2ddfc303a4dbfc8c024b411ee3e4f993e9072fd88f903507736d77a16625",
+    "rttm": "69db768180afc67a10bdaccbf126180fa7cebf1af36eb9fc5c05b56058c18145",
+    "ref": "080715f26b8abdf085651eb233bd2bcdbe1d306265af4c8935fd58bb050c4180"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 2.0,
+    "duration": 178.7,
+    "seed": 983858648
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-07",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 91.408,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "a69d3cf85e32943f5d486b57286810974f7cad8031c67777be23448c18b069a9",
+    "rttm": "97875da1c66791dc8bb196c3ca521191086659ba19023bd519709a1e8c9a501b",
+    "ref": "e73ac764b5faae1e1adb47f8189294f4828ab4fc43c7ef90e6ee4060399efc7a"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 5.0,
+    "duration": 209.2,
+    "seed": 1000610864
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-08",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 107.485,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "abf617236c87b05212186dd21803d501fe3b2bc000457844393b852d9a6d1cb7",
+    "rttm": "ab21ac9a8ed2fbe1b81fbb163f0c899c95e23b9ef3d606ce34019f625c6ee565",
+    "ref": "e61c7ad4997e3f40f9b81d5121683de63956631c20fd5c4a2ae2b01b15579a58"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 5.0,
+    "duration": 189.9,
+    "seed": 220245608
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-09",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 72.27,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "cd94dd1b4acaae97960d61016d196ac9c4402edc1fc0252f227a571b6700e73e",
+    "rttm": "6383306eab3b9ecdbdbf52687f63a36402a5f3c0a1cf3acb565ac3ea74b36797",
+    "ref": "778d04b83e001a2330b175bbc3b942bc696797a99e13c9d69803bed6add340e7"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 2.0,
+    "duration": 165.4,
+    "seed": 435887327
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-10",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 75.469,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "8276317ede99e2c2a9c5edbb037a6b55926c80bb0fbcddd174b14151f659546b",
+    "rttm": "5e7e85412b36f2a17bddb6d0b14ff6abc7063fae853848906c212611db9f7982",
+    "ref": "ff6077eb348aba3c80938a8299b4afa3aaf716ea165702b678e0f2c5c3f3256b"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 2.0,
+    "duration": 193.5,
+    "seed": 1324999543
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-11",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 82.837,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "82bb0cae083079e4f91eb31d0a6ffa169209064d59b47d542c8215631f4ad79d",
+    "rttm": "46a34cccd446426c173c221abe07e059b83a1b4f43761d0fd7d15bf2fbfec50d",
+    "ref": "8f11c322583d370e4162b39fd2ed2aac365dc3ecb19b1e545483bd249951419d"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 5.0,
+    "duration": 177.1,
+    "seed": 1664190136
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-dev-12",
+   "set": "stereo",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 85.572,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "383e7f52590ce4aa71eb979e82cb74203417ae4fa8eb3d38573d9ee3fc797fa6",
+    "rttm": "4fcef43cd2931e718b8a90ef7027ce9003bff1deb02ce63d9fbe2b301af93344",
+    "ref": "4e9e39ded8d48e501f2712201a96ae6ed7397d681c42bb5de9559d6775e384f0"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 5.0,
+    "duration": 195.5,
+    "seed": 294175695
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-01",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 115.706,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "a3999702daaabd4337cb5ecc479b03158e460f1d9f7534b3fbd61470dfb6e76b",
+    "rttm": "99a10a1b1b4f624874ac7cc853bafed80ffa50f78db059dce0dc6fa628056986",
+    "ref": "f105af376e4c473d2fc545166020ca78c8f656a43aac343832ef7657aad2fc00"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 2.0,
+    "duration": 174.2,
+    "seed": 1090141087
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-02",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 84.992,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "9ba02ed8e64f7669c903c48ab3adfbd757e3bfa677653a039a46ed225c9bf49e",
+    "rttm": "edd60eeb2f0cdeb8fb415537231f17499bb82c0adea5c761f369ba96b5d91f49",
+    "ref": "da0c4e1c5a724b389d0713dfe07811d2d00cd6ae6cb776fb334eaa15d8691bab"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 2.0,
+    "duration": 193.7,
+    "seed": 1720333268
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-03",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 62.785,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "20fb533bff5da15e662fd42333ad173b5f384285fb86eb2b912d4bed53bd98e1",
+    "rttm": "67341fb52148aa4eaabf327bffd5883573309348a5559147911db7f918f09465",
+    "ref": "260ea6e02d952f0abd51b4d558f457fbf371dd24715be69399f18ba8fbb5480d"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 5.0,
+    "duration": 181.6,
+    "seed": 1217136145
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-04",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 75.69,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "6bee3ad1e95d9971d266d9f02921e6d5390e75a5c7c252da54be796675629a1b",
+    "rttm": "fa90d3eb1a1c70ca21bf28486751f1c0dfb847aa52ac31dc24ab24a9d9211829",
+    "ref": "a42ea2650aa95931b7177153f48624176a1cdbdad3f37c0b71bbc9bd4c7e9cf5"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 5.0,
+    "duration": 167.3,
+    "seed": 795279967
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-05",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 93.913,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "70aacc117e2e825b4a1102975945b610ab645a1265378599ba9a66dfac619c58",
+    "rttm": "a282a8fefdd9c80b9788651b2ed00c173e92b590cd39e677b52b3ee7d7b77f08",
+    "ref": "8331a8a960658df353ea9b259e4b6dce10f683d7d8c9652778434de457201461"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 2.0,
+    "duration": 164.7,
+    "seed": 712961997
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-06",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 71.891,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "779ab5785681adbb2d3309573a6933772d850f475d59daefd37e10c0983a9895",
+    "rttm": "64955b13a70e60ec517ca38f5b415ee4a533d86999158136278d4b6b7d59b058",
+    "ref": "c1d30d8e6be54d6f93d42948870d0ee931ffcf42f68dbc3d0cd2b24b8153abaf"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 2.0,
+    "duration": 208.2,
+    "seed": 679195243
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-07",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 59.923,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "ebf6a80f4b3e811f0c437ae10b58a89bb6a1b3c2ddbfc1f4865cfd093b4c8f97",
+    "rttm": "5c881c86874fd8b54440e02c1b89e901459aef79568c0a0d8845d038b805389c",
+    "ref": "631087080a4dc3d128577bb64d5fdf2e7d3f4c6c321e87012503144c4f55ff65"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 5.0,
+    "duration": 202.5,
+    "seed": 1591730755
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-08",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 86.596,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "1ef0a4fcbd048fbf4e971175b0b40dde155770c8c445540ae10b8239cd8795e5",
+    "rttm": "b9dbc360d72606853eedef2db550d4d64a426311098887c1b3a5d302efafe7de",
+    "ref": "7ab1e611de60055b34ba5183dbdf6a9d234187363ee23cab0e462cd33c8cbc94"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 5.0,
+    "duration": 182.8,
+    "seed": 968285717
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-09",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 127.049,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "ce807fff92b1cf77330035b9b3021abeafca45ec4554fbaf8265245510e2814e",
+    "rttm": "8f2ad2c1bd84b67962d5da43523f4fea32076eee8ccc1907bcab26ee1668fc29",
+    "ref": "22e85c9ee33fca56a3b85be06c9dd15a9877076317a141f91cd932564a02ffe6"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 2.0,
+    "duration": 183.6,
+    "seed": 321278553
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-10",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 82.523,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "8f47bfe7ee0b34552ec8c1e90072da9fa0da5960712b99b1c394c6a326a651b8",
+    "rttm": "f29b2d655bf0aba0cbe5f5757ab6792e61bb94cd9a67982dfd0a4a875f4afe36",
+    "ref": "a7d053521645a206e0d797ccf8cab8e52d0c16f4e0b9cab69a9a6a1a694c3dfe"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 2.0,
+    "duration": 181.1,
+    "seed": 1514474359
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-11",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 113.567,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "36de5641a5f5f83f905a2173f2bfc6b275504f9aaf0c0614e4c4df241f472640",
+    "rttm": "ca68f60bbaf8c465db93ebd431a48df425810d46f3301f807f0a0c2110151cd3",
+    "ref": "2fdae7808f31cb95906a50ed79c4c9a908a8f8b0f4aeb13905c9c3a0075cd35e"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.08,
+    "bc_per_min": 5.0,
+    "duration": 158.2,
+    "seed": 1906806185
+   },
+   "private": false
+  },
+  {
+   "id": "stereo-test-12",
+   "set": "stereo",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 92.359,
+   "n_speakers": 2,
+   "channels": 2,
+   "sha256": {
+    "wav": "d013eeb5ce095fa8958108f7d9fdb2aafdeeaa36205bb9672e1507680f6d9b03",
+    "rttm": "e0170a2c04db434c1a3fee2cff721c617677aaade80131507ca6deaf6092c144",
+    "ref": "4863801910adf9472b26ebde3481f113b4c0f10c868a2f95fed77752ef788e11"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.2,
+    "bc_per_min": 5.0,
+    "duration": 164.4,
+    "seed": 2122519760
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-01",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 123.613,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "25504c0293b0589a13a02067d60f37ba73c797922be789a0d795d3e6d3330dcf",
+    "rttm": "f227326c17ac447b9de53386bc416176cd6f206c412ef23ae137c79694e5be72",
+    "ref": "2faf21611c083f7df67270e9ce4763e52bd9badba13d94ad1d5dd57c69112243"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 152.0,
+    "seed": 906454604
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-02",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 123.428,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "7cb602fd2e89347245032906010f23ff4a3ed8beca03a732b7a997370d5c4bfb",
+    "rttm": "4fa8eb1f21e7f811d7379f6ee5b7348ce230273a958b96b8f5186595a937e868",
+    "ref": "2a79b828d8f1d030e1825b340cbdcd51b13fc599527396d531ccf3c5dda770a7"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 201.9,
+    "seed": 180194040
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-03",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 161.614,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "17cd8f514884892064a36f48f9f8126a65990e4c8879f5da56f72264c1b76cec",
+    "rttm": "2b900e5f5ca9bed51c724fd6dff3c4a10aef0ee6f3d11cd83bca56c92fbd11d7",
+    "ref": "822341352e6def7247d83a0bd4446791dfb77c32ded292c260c11849110c064b"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 159.6,
+    "seed": 1331995213
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-04",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 166.317,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "00ab6d4f57cb47620ab79f40247e4470292df7ad2fd9773abcc3b702de1a901b",
+    "rttm": "4914b877effed66250e040877085ba47c114f5888cb845499ed9d5a14fb5195d",
+    "ref": "6d578a55aac9b168d6768f66688a3e3dfbb3013068d63341677104c1b54fd135"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 158.0,
+    "seed": 1681768166
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-05",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 105.05,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "2f697b15a03fc7a6a6c6d586c1ca2aead96cb2e1c4a906dbecbf1fc77e750cae",
+    "rttm": "ed8ce2225344036763188c2d384587aa08a2b791847fd9ce3a94225386219990",
+    "ref": "48037acccbb0c114abdf36f03dac8cc0562eddf0808ea40caf22f9c4fc1e4c92"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 151.7,
+    "seed": 1867083264
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-06",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 141.847,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "fd51742a43dbcf26ae9c018384940e5bd2f26f34a7a84e9773514a07ab1398d3",
+    "rttm": "129389fe76389e1a2a91cf53431f233b476e933be0ef85b6c31265ccb9bc922e",
+    "ref": "7a927ddbe3b5945102e291ba95a8c4a4514fb5d10972fcb3b31164f707366e95"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 193.5,
+    "seed": 350394594
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-07",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 151.322,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "8fbe7f5ecaa9efe39fafe21c3c9e434a23b733f95c4a16ff8cb4830bd80308ce",
+    "rttm": "6f1a84362accaeba19103df63e8e7e40000e630a0c24453fea4355f35c0dbed2",
+    "ref": "fbfc8a13ee581f136571be66584d6d95b961927babbece13edece6ab8508c184"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 150.3,
+    "seed": 850703299
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-08",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 194.519,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "67c87a24795f10a3c0e864bbb5cf58ec048be5fc07e06408012f133bfaf00e2a",
+    "rttm": "97f21b0f0408faeeb03fb7ffac93a4767d620749c224c4681f3b1bfa9f07abdc",
+    "ref": "de06e5a5d53ce8c20d7aac333d418c9a5a99a980d30433ac449ce3183487e558"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 192.2,
+    "seed": 305976967
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-09",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 76.115,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "1ebb7aa5d12fadf36b46493016fb9c5037fc9eed0ca4aac4797040149ffe10d1",
+    "rttm": "3cbab9056675a9152f7f7340bbdd19eabb4b5185aae5c9dc71b8e9f043c5dacf",
+    "ref": "a9efc54c76408015beff7c200133bc5e6861c343b5d878bf296c0ce10d8b6a18"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 154.7,
+    "seed": 1810547710
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-10",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 132.493,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "5bfb32b3b1a743761b35a22c399e1e28bb87d6f609e5344985c25f8590a058c8",
+    "rttm": "c49b58017185910fea926562786b817271b83dbdb6001b7b426a82e1b120f6be",
+    "ref": "1107b668c7add71f6da9815af17e74b368356373c42a5e3e9c90aa9c16d868e0"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 160.2,
+    "seed": 1985247653
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-11",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 224.757,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "39c70a0ccded6e8bfa49948a5b0392aa72e281d863522c385f83f31f12edcda8",
+    "rttm": "237307185242c5a45ebda66c8401eab576dcaa27b2750248a3b3c1510b9cb6d4",
+    "ref": "76e9cdc9d4446d2f1b983204d61a2af411d551d8f1ee2acc7b773459da44c380"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 206.8,
+    "seed": 58717886
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-12",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 197.846,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "f058dddd1d77b82d9d8b9d71daf391d8375d47871375f4f1f395cce02fa69775",
+    "rttm": "53345c60184b2f9d3ddc4457eb0bb913401f7686d765e98bbd36554ef1b1f6a4",
+    "ref": "8bbe3d1214dde2f52d3b0f8323af8c9c9816e41bb9163b83462c30b4d711b7d3"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 191.5,
+    "seed": 1379235233
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-13",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 105.53,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "14ccbc84ff879870dbc80ca61306660bc8080e0361e84fe160b0e8358ff0d7ca",
+    "rttm": "ede60a71a125854dc641e6ec0bb965fdbc6ab9f44bc11a2a416b514e9d86f7a6",
+    "ref": "421a0ecb918bdc526113604eaffdd0da5c5a968bab637f4db67f5ecd8fc1676b"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 177.4,
+    "seed": 231948149
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-14",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 176.564,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "6a01e1b9eebd1053ccaba3e82e90e410e1fbda1b591e45375b989d7dec921028",
+    "rttm": "e31c7cf041303497312212a36d06597daa69fe8471337e72245488fefa9da026",
+    "ref": "56caaf7f41bd30f9be34d03014dd6070f1fe18d0f57280e4f5eb1a560b117dd0"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 168.5,
+    "seed": 447691709
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-15",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 200.493,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "80d25084d67c8c8cf8f3bebbcc9ccbf62d26aad6799909d7699459e792a44817",
+    "rttm": "2d95d9b52a1abfd65fc2e43ad1816aa65b76b98958784f995b607b28b1cf69f1",
+    "ref": "10d6015b459fbc3735a74c868678a0b46ca81224e598c47148565401d52bdc7e"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 197.7,
+    "seed": 223949921
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-16",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 170.398,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "ceb7a51ce1f09dbe0c8ae6387b41c727cce2dab4ed05a58ad622f291a4df8a60",
+    "rttm": "4582f844bb03106a4e12431a9d1858808ed42214b34a83b3de0fedbe57db06b3",
+    "ref": "53b44f9552eaffe6d0e2b709f3e5ef4234302ae33785c26473ff470fd01ba3e0"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 154.3,
+    "seed": 1417010272
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-17",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 59.916,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "2cfa38759bdb80bdbfd0524b8381261dc079da32f1bfc6f61e9053d08a1da649",
+    "rttm": "0dd03f2df1c972c5de776801adf71732243638f93667fda95b797e5ddbfc2f9b",
+    "ref": "9b4979349fee67a6cb0570895e9cc76ab1cce8af294e30ba17dbff2c98892155"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 160.6,
+    "seed": 1542429915
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-18",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 80.702,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "3f5e580c93c899250a913eb777d20f488bae0218e9c193205728e8a906b8d826",
+    "rttm": "e7273495e75be13751b9be8d98f40d6c9b4002923734a2e6c6f134fad93f27c0",
+    "ref": "20b63b0138dd4f9780c57dea5f79ade83e767dce5ffbc2090600dec72058f2a9"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 170.9,
+    "seed": 2143468352
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-19",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 185.404,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "7fe7739713f8aad47bcfd931ab1a1286f54e1bcd22b9c87aeb714a5f27ab4c4a",
+    "rttm": "e1cd193c6dd2e25fc9332a2e1cf1200bf9ec973f0eec2b0496dcdf65dbce38a0",
+    "ref": "68ccb5bc9f491c992f13b37d948ed1fc7f65876b2122caa9fe0b96314db24e14"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 180.4,
+    "seed": 1556264441
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-20",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 165.23,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "6da991e7cee6ac928546c11441c9865e89761fa80927dc6119b35c924adae15b",
+    "rttm": "6ee8c13c59670061e2a74485c7b50ed82295d4b96316cbdc7f2675084cca85c8",
+    "ref": "07b0f7e97c3a421fcb4fd8f6ca869cdc49c51b05c67adf8cfe609d2652a46d03"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 159.3,
+    "seed": 302518147
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-21",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 86.851,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "68541e4ccd7039f6800abdc7e07fe25e018b111aecd6c2aa12de7e3f2898c922",
+    "rttm": "7200c28fc91be817330048c51885764bf287099c2b5a046f998513db3782c3ac",
+    "ref": "92b703032a54b2ced212545878f05f26c0bc94533cd5d671d21c39d45258fdb2"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 177.4,
+    "seed": 157651234
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-22",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 75.054,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "8b70a4a8d9d2debe9453ca5cb91a1ee017d2a2a3f6a2650e064ceac8afaf602a",
+    "rttm": "0a90b34099093350622668e307c78b1a6e8cc8d0b2a2e83c9ea7ed31aecac3d9",
+    "ref": "c09a625ba2b8d8f73d7c2e4bcf443659bc70e1e982fa339b482a08027d9063c2"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 191.1,
+    "seed": 1437088602
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-23",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 172.357,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "2c42e3bba1a463af20bbb9e3ca34f5ce56887c005a29be9656345a04d730e89f",
+    "rttm": "113fcd2a3485f49694c821f866ba6402ee0107696557017720f44fb49763a01a",
+    "ref": "08d8c3bcfbbe3efaf52aa8361f6e94dbb1d03007d2e6dc2267191b6f8c0511b7"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 186.0,
+    "seed": 1815935102
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-24",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 173.553,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "35c8d4fc514ed1389bc886ba761e61a970d46f0c9b099aa138b38d1587bad855",
+    "rttm": "e575ad12e4bd9e5fcb7f276cdd46d21744c4e09ac38873ba35756335dbb37c89",
+    "ref": "b085ef2a1a4bc577b9892ddc667ef705e82cb6214ccb3fa48f07cc12d4558e0d"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 169.6,
+    "seed": 1974544506
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-25",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 156.445,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "ac400fd446d2116722b640c1e18b4608651cd43246433322f8d5097fff4da562",
+    "rttm": "20e4452565bdf8e015df7114b21ae7f1e440500b675bbea7cc46881c21ab1922",
+    "ref": "841130cbeda449aeeb3aa21b5d3ff489ad0652f030383e8c735b984ac0349b5c"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 195.0,
+    "seed": 1390189534
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-26",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 147.128,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "f3f05b5f461d38e0bb74fe6fff4c943d01fd05f57a457902bd53e1a2dfa0ff9b",
+    "rttm": "1ad4bd94c0364b8bbb84ecf99a4aa4fab14de16cd043d35268e968b440fa239e",
+    "ref": "39dd9093e0e598c244b71fd72a4f9778d8e0e5ae8a18d649606fe78296a61b41"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 206.1,
+    "seed": 1414606849
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-27",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 193.384,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "21566d9fd25cfa9adfa531ecea1677bfa9ad0eb05947696925771ebb15345973",
+    "rttm": "7f1613de7922a339ce6786fa4041479e447d16aea1b8381dc6f5ac645e11f712",
+    "ref": "ea242cc1ea634c7a72ec659f0388cb9e844fdcaef5a0e9d972375a21fca3c293"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 196.0,
+    "seed": 576096086
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-28",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 197.199,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "0b3234ef096287e4fa0f55c3f183f018689c04e15bdce11ee86011e7f9de41ae",
+    "rttm": "0f32843e32bda50d51707f41d6952c0ff5ef9fd508cb5ffe2edcc2abe0e39361",
+    "ref": "79aa7f934931a0daf0f613fe78b881e0bc315e91fe795cf4d410a14d336ef374"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 186.8,
+    "seed": 1262167970
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-29",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 103.255,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "9667d09de3097f09105a6fbc0f702489c3975242f304206fe19a7a84922d76d9",
+    "rttm": "54af3d31647eb759c0bed043a67ac406d013f2cd2419af61e2eee521cc7371bc",
+    "ref": "de21e50026aa35b84ef4768c1206008640756d4589f1709513c5e7f343b6ede4"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 151.3,
+    "seed": 954900935
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-30",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 100.096,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "b21caee1fdb55ba83c57b43baeef324c0eb8a20dba159bb10a270e010a4806d8",
+    "rttm": "a42c2e6e970eaf6d74a27c65adf8afa958acb73d409f2cf675f625590e53974a",
+    "ref": "46a23a243cdefb8c6cac175d5167eeea1ccb71dc22a38f1f0ff78d23a3a9f704"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 184.2,
+    "seed": 1215593380
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-31",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 174.802,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "0186dc0e91ee2285f4736c777de29af7c1ad70a916d181c5ec0f14d38f29857e",
+    "rttm": "43d87f73c970396e7dd36cd88a539400f12088ed14134a2b141d6194aba766a6",
+    "ref": "14714cc8d051f420fea9cb8a87ed54a04b40901a5731553c464fcd22ef476c42"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 186.0,
+    "seed": 96255623
+   },
+   "private": false
+  },
+  {
+   "id": "synth-dev-32",
+   "set": "synth",
+   "split": "dev",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 198.763,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "b16cd06a47cd25a245e6d8e0b174892f5e87279d04b78c0eb75f23fa70a0b40b",
+    "rttm": "8d7ef7b6f504fd5943ac5d9d4cc13db4b1b227d9859423a30fc9dd58ef87d9d7",
+    "ref": "8686c61a4676c22c9110324acc814eeb6ba86d4532248fc45d910485c82877cc"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 196.7,
+    "seed": 2010685758
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-01",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 82.263,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "af51d8c91afd761fc9f9e958e1e58e504f2a9c7ca986046430e915f42b70a5ce",
+    "rttm": "66ae1224ce0aa98bfcfa5ddf0c04150bf8353c56db3cd80e20adae1c93280e8f",
+    "ref": "1a86dff001fc090a0e2fc9d1a7641048f3ae6520ef90d7169a5ecbd320f9555b"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 150.4,
+    "seed": 1153734978
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-02",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 151.057,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "5438c358daf5237ea90bfdbdb58dc61f4b3bc9e0c8fc6bf35c0b8db94f0132e4",
+    "rttm": "447b235cfb2b018357b4fa90e5d28f1733f462c8eb19121ff505751e4dd2ca6a",
+    "ref": "4bf045b37d4eb05426f4fdc5295e2fc8dc07c45b4d2c078b43a1b825667919b0"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 153.1,
+    "seed": 2075760306
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-03",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 191.928,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "8c522bcc8b83167e5b7c3e29cdd6a84372d680d38f210c7711697049cb0f6e3d",
+    "rttm": "b8b7cb14b7c6fffa379cae5da77dd857cdd304b7e2f75c65aaaa924b5652cf05",
+    "ref": "70e238a0954df0ddca7e2e3875ff7a8f034009eb88d10b78c4318bcbe9b17c03"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 208.9,
+    "seed": 226874254
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-04",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 177.006,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "82828626b8079590ac885d0017b7524b05fc343bb32de337b0b49e8ad8f5c010",
+    "rttm": "3ad94eb4a080c702550fd08c60ebe768376e78b8e0cc429460ea1fb5fcfba3ff",
+    "ref": "d9ebc32a2a7ea35ebfd744873c7365d9ae5d6ed75da2986be88cd8741d518707"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 161.9,
+    "seed": 2055826388
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-05",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 68.968,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "320ab1ef69c6a7a379558c411aaa4f20b8a52d8dc5a36c3b0941bff5eac26921",
+    "rttm": "f1f7f5b3310ab922cc12bd93405110d3d41340f0fbb265cfb5620c7fe4144363",
+    "ref": "73f002e710791d16745b5747cae9b0dad0a1291e042cd29d819d5a9d9a62ce6b"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 169.3,
+    "seed": 1239991165
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-06",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 173.166,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "69363a86d4d92b6647dda6a78be3defe3af10e518cea8d47d6abe89a18245c95",
+    "rttm": "74c2be645f20e824ab77a8e001188f47b2c900b5b718c730158cbae2cc448227",
+    "ref": "9f077ef83d7d53cbc36d9034fc30af34b54506391130703003d9541af65416e6"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 195.7,
+    "seed": 1939354057
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-07",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 191.964,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "e2613e1a6a5e84d44b3cc8133b994e647ee5a5f19893ace9d33e69e6d010b661",
+    "rttm": "15539680f3fcbfb9efd0587b7a7b3e447e25a7c7aae2f6b79404a026c9d7c999",
+    "ref": "1418f0fc6875d547465cae587df424813f80d0b89397cee9abc692fc7b654215"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 209.5,
+    "seed": 455858761
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-08",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 156.043,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "d1ae7ba02c077b96c6f0c00ee156926ba50c10d673ba099ebf78480fadd5317e",
+    "rttm": "6f85b70edd1f50cfa1181476dd7b9b1ddc82b7c53c3d6ac09117ab8ba53fd80a",
+    "ref": "193d2bcacc66f4e66b843a4b27a3c516efddbc8edd6711995d9e6265b78030ce"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 152.8,
+    "seed": 948197028
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-09",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 79.76,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "af6ae849cc3df7ecd55ef6b2b489350952b593d37142d5731f73fbba11c95957",
+    "rttm": "dc8f4ee50344761cc33f9db541669c187dc3f1398729bbce906f5060909e4a57",
+    "ref": "3b413c854ea5a3ec59f311877c6934651b230d55624c267de5eab543580ab076"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 157.9,
+    "seed": 1300728827
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-10",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 144.044,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "01df2c662be3b3158bbd81bb6b956745e9ec5962d8d6c624de2ef3c6d8ea9c7f",
+    "rttm": "249118467b9d425463ddd64fb5d37f55a3792d070d02bec43c6ea2634da6177a",
+    "ref": "2ce621dfa96be8aa6a751e4621b19abac6ef9a16b00a5cbdad1d08347214d0ff"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 181.0,
+    "seed": 1350726939
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-11",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 183.491,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "8f8ec99f82fa780ab20892e2830b0a8194aa97ad1726fb3f84a87a4f84f9589f",
+    "rttm": "473544303b3f865c02ebffccc4739412016121a701c5c739d94bb3c38dc90c88",
+    "ref": "da2e73c20f8cfdfa90ea43e749bc6bbc35501432cac3f7150030fde104411dd5"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 190.8,
+    "seed": 507073306
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-12",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 165.595,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "dd402c6a6bccd6dd70b986f9c22a90c353cf7955bcedce9431687d83bcbd1590",
+    "rttm": "a13e50bade5ed0669a1bd7faa0925d40ce9f1cf1697ed328d451f570ce3165d7",
+    "ref": "fefea7fe10b0efb242fa642ad27abfbbe02a25735233eb6025be7f1f57166214"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 162.3,
+    "seed": 1956115594
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-13",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 102.702,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "2517929c46bbb1bd2e9a7e15709a638628d50658f0349276e81bfdfeb0c44ee7",
+    "rttm": "f0b3581c866954e1280905d4e56badc362431550d43fea87724faf5a1eb2e538",
+    "ref": "9a854976ba0fd9833bd4a17578af80929c7199f0e0a86eeda6dbd7a8ce6860c6"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 168.5,
+    "seed": 1175848055
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-14",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 101.959,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "7257f70f1fafcd61c51767d06d9c4647c378a8d94ecd21e1cd0b7e531e02802f",
+    "rttm": "b206a2616276a35391f926393fb9312cdd23edfa11de4637d2fd4f4b6abd4258",
+    "ref": "6b1484a828c8f52c54b04706b42d0b14da1c526f9ba95249adb36da194460886"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 188.4,
+    "seed": 1241695372
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-15",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 204.659,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "57d41b75082f3b6af6719dc403c6ddf04d3cd6bef3b2ad0d33863d19daa615c8",
+    "rttm": "22ec5693513ab80694db5b423394a4b5ed62ad5b879e50d7f352500d9187db3d",
+    "ref": "aa4ec3df445f0934c2a1263df1470ff2f94f8eb81364c33e2c5517ff022ac9d9"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 198.4,
+    "seed": 2136555493
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-16",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 180.656,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "a0bd3fea00473ec3953821c0e23aabf9a6ddcbc4fa7dbb538f7e782ad78dfc17",
+    "rttm": "e753a209a8236bcf4a11314e522276d6e3b1efd5f16a6daf137635d76fe05e67",
+    "ref": "19cd3fd4ebc9e27a8b51a427615172837cc4454827052dd35612d04d79af194f"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 171.7,
+    "seed": 995809165
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-17",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 83.514,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "853c859419d840b4048fd2c69348df2bb3c8ec1b2c77f4097e71a04c527e0837",
+    "rttm": "e2a14950b2560dd8d3263d31dac21f90338194c9d8e09a393e7b56c537201f64",
+    "ref": "c761fb3335c4ade34293b24b09fbfd1726a95e74a01fee911039b03e5ba71342"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 204.8,
+    "seed": 280253114
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-18",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 117.109,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "9b45acab8ece058f35fe0a66312dc6806978bb9da1cbf0af033e52e5fa092629",
+    "rttm": "ae645f724bab3e72f842b06db2bd5f29115841cc6d81035348f5520cd4a168dc",
+    "ref": "252c37f86dfb814dbe17b47e5b74ad90882dd41fd718d69ac89f63fde14e7ef5"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 207.8,
+    "seed": 353022622
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-19",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 140.462,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "4c518af6239e6e14db10bf14843d1fc89fc1c7b48b95357d640e38afecc374a7",
+    "rttm": "f244f60c5d5812fda8ef36671a9c14d7d9205bd82830532555950a4e4f02668c",
+    "ref": "ceccc808171dc0cd0d6b841ef58448d5571f55e28cc873b240437e55fbefc7b8"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 209.2,
+    "seed": 497797616
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-20",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 186.112,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "12d15d0c5caa0c331af5c831479f7cd9bae9bdc1d4a4bd0232ffa2a65b578cf7",
+    "rttm": "1361a09f8f11e9e463e499af5dda847103c66ed8b9d2396b498848fb0c8e2341",
+    "ref": "558ae13c7a572bae9997bb4c185a76661c3b7b3c125bc49c1a195f463352beb1"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.05,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 175.2,
+    "seed": 101058945
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-21",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 125.996,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "ca6e2a5914ffc97615aa48b92500ca117e22bd88a7af03164846b7df1eab4bdf",
+    "rttm": "aa972d8fc0ed78c8a3594e6ecf5f407e9939363767edc3026dfda948527291a5",
+    "ref": "eee7204871ea7486c72a5d9b851f17d10b50f223592f692b236659fdde4f3be2"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": false,
+    "duration": 200.1,
+    "seed": 2085645186
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-22",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 99.989,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "f279b60519abd09a8f32d6e15ade79a6dd2dbb7e5145dee03ec8edf5172ae4b0",
+    "rttm": "1a5fc343ca4615314238e4049a221459bdd4296054a5132c7cd30c864e689711",
+    "ref": "7c46aba397fe07f75cd349fdb603c5079c84a021e53aadadcf5b19baef3b2c03"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 208.5,
+    "seed": 1079351988
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-23",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 120.025,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "b29be8faa88a25148e38edd824aeaa02809fb7a687a3d5590df96c39dd4334e4",
+    "rttm": "c89a9f3aacbe3650606ff9183ac588fe9bc5869a6abcd6cd23b31c825a57481c",
+    "ref": "9d8b0cf9718f0f0e66bf7afa29c2ab725882a0a5da2a25691e391cd8c8537d5c"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 179.9,
+    "seed": 333273806
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-24",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 163.71,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "a44ed99cee6043531b52872c1c6f789a66507a70273ecaa753023da1e490cb6d",
+    "rttm": "e68826b51b5df27e04b2733dbd3e105771bd7e498dfafb9cfb12e1f0f0ee03f2",
+    "ref": "3a1316979bbb5147fbffca2442eb49cf816bebfb75c34f72e67e9f41b6653d06"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.25,
+    "bc_per_min": 1.0,
+    "quiet": true,
+    "duration": 159.9,
+    "seed": 1746178723
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-25",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 111.612,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "16ac94970126496fe6b38f728680a74707b6f7d6d0b5660c7fb01df90e8b0d1a",
+    "rttm": "7c358f8fb47285b21461ac722cbf4ac4d4e4e58055c4c1f0effe707e53b4f7e7",
+    "ref": "714fac16500231bad574cba5081732376eba30a44ca3bd73e473a79bd13b9494"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 170.2,
+    "seed": 864212642
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-26",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 117.453,
+   "n_speakers": 3,
+   "channels": 1,
+   "sha256": {
+    "wav": "c67ce0b03530f9e723d9f78c9a1a9f950562a47c1095d33c02c9e96540a8c81e",
+    "rttm": "75130943fadf08e7c5bc0e4fa996da9a79e9b30efd706641a18a94db3c91b15e",
+    "ref": "348ad68675be3ddf0559fff3a2054e0792e3a52b43465f9b5f5ec96a51684600"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 167.4,
+    "seed": 1234182704
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-27",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 183.151,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "c54debe1aff415de78aacd0688c998c19828b2015ed19373e66bb9ffe7bb5c24",
+    "rttm": "dea9e2d11ebb7aeb10997d3b5117906ba02b1c9ff3511a12e5292cab876bc8c6",
+    "ref": "9f29fdbeec7853f66dd445a273e63e9a9c43c7f0b8e57ac1d337e3c01f22449d"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 201.0,
+    "seed": 1496250219
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-28",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 226.238,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "1cd1d8c1a3f63762a9552c69d09c15b2f40d86e608c72a135703be9f2767cbcb",
+    "rttm": "1e0b07fe345a2b5a8ffcab9432c42f50ed193357704d5d6f753a24d7ee740b1e",
+    "ref": "a371ee0ca11c6cde02cf1bf66dd09ea49dc7a66101df2be62fae47031ab8eb72"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.05,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 207.7,
+    "seed": 2142616380
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-29",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 127.388,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "4f7fa8ae8a9be80ec3f5563e4ffe4ec36f29bbb04c323ebe917576e5010ec6ca",
+    "rttm": "1f46f94b4b2c7ec47eb16056565dafa2adb964403f6db1acc53fab9ff1f09c4f",
+    "ref": "d8026ae70917c0b7eb7af4d1aa76830dc872385d7869dcfea6361d0e354b721b"
+   },
+   "params": {
+    "n_speakers": 2,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": false,
+    "duration": 190.3,
+    "seed": 1667094878
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-30",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 120.342,
+   "n_speakers": 2,
+   "channels": 1,
+   "sha256": {
+    "wav": "e23170259d75ab1edd7dc4fd5a91ca3553794e715a36976a7b051bfdd3df5dc4",
+    "rttm": "a4acd14d2c152c97f77dac90bdb45719af3cd261c5c09593798583bb637a871e",
+    "ref": "e4b26b217961930a9d9377cffdecd8f0792e0e9442dc0faf6efc6ce7fe31a1bb"
+   },
+   "params": {
+    "n_speakers": 3,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 162.1,
+    "seed": 781564000
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-31",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 116.32,
+   "n_speakers": 4,
+   "channels": 1,
+   "sha256": {
+    "wav": "fe1deae667583b58a5f31606c0bc9611117db763f9c689dd28f9bf51fdcc9ae8",
+    "rttm": "8572f40bd63f4dddef87469a69792d3ecbec72a70c62f20e531a007b2edcda91",
+    "ref": "b4800faebd86350b463ca1f2ed1c460f1a252e7c28c897b4f1f85c1d2d5160f9"
+   },
+   "params": {
+    "n_speakers": 4,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 207.4,
+    "seed": 990113314
+   },
+   "private": false
+  },
+  {
+   "id": "synth-test-32",
+   "set": "synth",
+   "split": "test",
+   "source": "fixie-ai/common_voice_17_0@34f78a4389 (Common Voice 17.0 ru, test)",
+   "license": "CC0-1.0",
+   "labeling": "synthetic-exact",
+   "duration": 169.183,
+   "n_speakers": 5,
+   "channels": 1,
+   "sha256": {
+    "wav": "db446aa3bace42c9fd6b811145d0ff0d13a43c81ffc9a27b8ade0c685cc9dc0e",
+    "rttm": "461e9c2fc69634c2c69fc24358bcaf868084d7848023bcf92eb6cd5a9f44cd57",
+    "ref": "8170703ec374c14f8c1827c2428eaea6a52fdd7e0be5ff3dabbd34652e7318bd"
+   },
+   "params": {
+    "n_speakers": 5,
+    "overlap": 0.25,
+    "bc_per_min": 4.0,
+    "quiet": true,
+    "duration": 162.3,
+    "seed": 763540738
+   },
+   "private": false
+  }
+ ]
+}

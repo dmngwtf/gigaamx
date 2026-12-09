@@ -1,0 +1,306 @@
+{
+ "recordings": 10,
+ "labeled_speakers": 7,
+ "methods": {
+  "regex": {
+   "suggested": 4,
+   "correct": 4,
+   "labeled": 7,
+   "precision": 1.0,
+   "recall": 0.5714285714285714,
+   "rows": [
+    {
+     "rec": "live-dev-01",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-02",
+     "suggested": 1,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-03",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-04",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-05",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-06",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-07",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-08",
+     "suggested": 2,
+     "correct": 2,
+     "labeled": 2
+    },
+    {
+     "rec": "live-dev-09",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-10",
+     "suggested": 1,
+     "correct": 1,
+     "labeled": 2
+    }
+   ],
+   "seconds": 0.007259999867528677
+  },
+  "deepseek-v4-flash": {
+   "suggested": 11,
+   "correct": 4,
+   "labeled": 7,
+   "precision": 0.36363636363636365,
+   "recall": 0.5714285714285714,
+   "rows": [
+    {
+     "rec": "live-dev-01",
+     "suggested": 2,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-02",
+     "suggested": 2,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-03",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-04",
+     "suggested": 2,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-05",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-06",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-07",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-08",
+     "suggested": 2,
+     "correct": 2,
+     "labeled": 2
+    },
+    {
+     "rec": "live-dev-09",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-10",
+     "suggested": 1,
+     "correct": 1,
+     "labeled": 2
+    }
+   ],
+   "seconds": 6.6,
+   "calls": 11,
+   "prompt_tokens": 24800,
+   "completion_tokens": 1478,
+   "cost": 0.002291,
+   "model": "cloud:deepseek/deepseek-v4-flash",
+   "license": null
+  },
+  "qwen3.8-flash": {
+   "suggested": 10,
+   "correct": 5,
+   "labeled": 7,
+   "precision": 0.5,
+   "recall": 0.7142857142857143,
+   "rows": [
+    {
+     "rec": "live-dev-01",
+     "suggested": 2,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-02",
+     "suggested": 2,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-03",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-04",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-05",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-06",
+     "suggested": 1,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-07",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-08",
+     "suggested": 2,
+     "correct": 2,
+     "labeled": 2
+    },
+    {
+     "rec": "live-dev-09",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-10",
+     "suggested": 2,
+     "correct": 1,
+     "labeled": 2
+    }
+   ],
+   "seconds": 7.7,
+   "calls": 11,
+   "prompt_tokens": 22884,
+   "completion_tokens": 1625,
+   "cost": 0.003207,
+   "model": "cloud:qwen/qwen3.8-flash",
+   "license": null
+  },
+  "qwen3.5-9b": {
+   "suggested": 6,
+   "correct": 4,
+   "labeled": 7,
+   "precision": 0.6666666666666666,
+   "recall": 0.5714285714285714,
+   "rows": [
+    {
+     "rec": "live-dev-01",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-02",
+     "suggested": 2,
+     "correct": 1,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-03",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-04",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-05",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 1
+    },
+    {
+     "rec": "live-dev-06",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-07",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-08",
+     "suggested": 2,
+     "correct": 2,
+     "labeled": 2
+    },
+    {
+     "rec": "live-dev-09",
+     "suggested": 0,
+     "correct": 0,
+     "labeled": 0
+    },
+    {
+     "rec": "live-dev-10",
+     "suggested": 2,
+     "correct": 1,
+     "labeled": 2
+    }
+   ],
+   "seconds": 5.3,
+   "calls": 11,
+   "prompt_tokens": 22884,
+   "completion_tokens": 1853,
+   "cost": 0.002311,
+   "model": "cloud:qwen/qwen3.5-9b",
+   "license": null
+  }
+ },
+ "balance_before": 475.7232,
+ "balance_after": 475.72
+}

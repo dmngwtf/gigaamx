@@ -1,0 +1,254 @@
+[
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 1
+ },
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 1
+ },
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 1
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 4
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 2
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 9
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 3
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 4
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 4
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 2
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 159
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 14
+ },
+ {
+  "set": "live",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 17
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 6
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 7
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 192
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 15
+ },
+ {
+  "set": "live",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 9
+ },
+ {
+  "set": "synth",
+  "span": "1",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 1
+ },
+ {
+  "set": "synth",
+  "span": "1",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 2
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 9
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 2
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 47
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 1
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 3
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 6
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 5
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 12
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 363
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 18
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 43
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 3
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 1
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "break",
+  "words": 269
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "fix",
+  "words": 4
+ },
+ {
+  "set": "synth",
+  "span": ">20",
+  "acoustic": "sure",
+  "outcome": "other",
+  "words": 11
+ }
+]

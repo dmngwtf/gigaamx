@@ -38,6 +38,9 @@ def parse_args(argv=None) -> argparse.Namespace:
         help="реакции «угу/да»: вставкой (по умолчанию), убрать, оставить",
     )
     ap.add_argument("--stereo-split", action="store_true", help="запись звонка: каждый канал — свой говорящий")
+    ap.add_argument(
+        "--speaker-hint", action="store_true", help="подсказать число говорящих по голосам (на test не точнее pyannote)"
+    )
     ap.add_argument("-f", "--format", default="txt,json,srt", help="txt, md, json, srt через запятую или all")
     ap.add_argument("-o", "--out-dir")
     ap.add_argument("--model", choices=list(MODEL_DIRS), help="GigaAM: v3_rnnt (по умолчанию), v3_ctc, v4_rnnt, v4_ctc")
@@ -50,7 +53,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     )
     tune.add_argument("--min-cluster-size", type=int)
     tune.add_argument("--min-duration-off", type=float)
-    tune.add_argument("--phantom-cosine", type=float, help="сходство голоса для слияния фантома, по умолчанию 0.65")
+    tune.add_argument("--phantom-cosine", type=float, help="сходство голоса для слияния фантома, по умолчанию 0.60")
     tune.add_argument(
         "--phantom-share", type=float, help="доля речи, ниже которой спикер — кандидат в фантомы, по умолчанию 0.10"
     )
@@ -76,6 +79,7 @@ def build_config(args: argparse.Namespace) -> Config:
     if args.names:
         cfg.names = [n.strip() for n in args.names.split(",")]
     cfg.stereo_split = args.stereo_split
+    cfg.speaker_hint = args.speaker_hint
     cfg.use_cache = not args.no_cache
     if args.no_phantoms:
         cfg.cleanup.phantoms = False

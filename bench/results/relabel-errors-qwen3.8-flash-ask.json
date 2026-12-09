@@ -1,0 +1,100 @@
+[
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 16
+ },
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 4
+ },
+ {
+  "set": "live",
+  "span": "1",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 5
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 16
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 29
+ },
+ {
+  "set": "live",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 6
+ },
+ {
+  "set": "synth",
+  "span": "1",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 7
+ },
+ {
+  "set": "synth",
+  "span": "1",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 2
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 24
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 25
+ },
+ {
+  "set": "synth",
+  "span": "2-5",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 15
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "break",
+  "words": 1
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "fix",
+  "words": 14
+ },
+ {
+  "set": "synth",
+  "span": "6-20",
+  "acoustic": "doubt",
+  "outcome": "other",
+  "words": 5
+ }
+]

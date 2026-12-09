@@ -1,0 +1,2 @@
+{"date": "2026-12-08T20:15:55", "commit": "4317dd0", "config_hash": "c6b861a42874", "manifest_sha256": "1bb109537e05"}
+{"date": "2026-12-09T11:57:38", "commit": "76b411d", "config_hash": "cfcb363dc3c2", "manifest_sha256": "1bb109537e05", "study": "relabel", "trace": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm", "gate": "local5"}

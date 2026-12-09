@@ -72,8 +72,15 @@ def to_json(result) -> dict:
                 "start": round(u.start, 3),
                 "end": round(u.end, 3),
                 "text": u.text,
+                **({"speaker_confidence": round(u.confidence, 3)} if u.confidence is not None else {}),
                 "words": [
-                    {"text": w.text, "start": w.start, "end": w.end, **({"overlap": True} if w.overlap else {})}
+                    {
+                        "text": w.text,
+                        "start": w.start,
+                        "end": w.end,
+                        **({"overlap": True} if w.overlap else {}),
+                        **({"speaker_confidence": w.confidence} if w.confidence is not None else {}),
+                    }
                     for w in u.words
                 ],
                 **(
