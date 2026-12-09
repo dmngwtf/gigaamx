@@ -8,6 +8,9 @@ uv run python -m bench.relabel_lab trace cloud:qwen/qwen3.5-9b --method ask    #
 uv run python -m bench.relabel_lab trace DiarizationLM-Gemma-4-E4B-v2-mlx-4bit --method dlm   # модель авторов
 uv run python -m bench.relabel_lab gates <имя трейса>    # cpWER при каждом шлюзе, парный бутстреп
 uv run python -m bench.relabel_lab errors <имя трейса>   # правки модели: исправила / сломала, по видам
+uv run python -m bench.relabel_lab select                # выбор по правилу ниже, по всем relabel-gates-*.json
+uv run python -m bench.relabel_lab oracle                # потолок: идеальная правка сомнительных / всех слов
+uv run python -m bench.relabel_lab final                 # выбранное сочетание на test, один раз
 
 Шлюзы заданы до первого прогона (не подбираются по dev):
   raw          — все правки модели (так было в 0.5);
@@ -18,7 +21,8 @@ uv run python -m bench.relabel_lab errors <имя трейса>   # правки
 
 Правило выбора, записанное до прогона модели авторов (DiarizationLM-Gemma-4-E4B-v2): на dev берётся
 сочетание «модель + способ + шлюз» с наименьшим средним Δ cpWER по live и synth, при Δ ≤ 0 на обоих.
-Если такого нет — результат отрицательный, test не запускается. Выбранное сочетание прогоняется на test
+Если такого нет — результат отрицательный, test не запускается. Сочетание, которое ничего не меняет
+(Δ = 0 на обоих), победителем не считается. Выбранное сочетание прогоняется на test
 один раз; в продукт по умолчанию — только если на test верхняя граница 95% интервала Δ ниже нуля.
 
 Трейсы лежат в $GIGAAMX_BENCH_DATA/traces (в них текст записей); в bench/results — только сводные цифры.
@@ -60,10 +64,17 @@ def traces_dir():
     return path
 
 
-def trace(spec: str, method: str = "chat", sets=("live", "synth"), chunk_words: int = 80, name: str | None = None):
+def trace(
+    spec: str,
+    method: str = "chat",
+    sets=("live", "synth"),
+    chunk_words: int = 80,
+    name: str | None = None,
+    split: str = "dev",
+):
     from gigaamx.llm import content_words, propose_ask, propose_chat, propose_dlm
 
-    recs = _recs(sets)
+    recs = _recs(sets, split)
     cloud = spec.startswith("cloud:")
     balance_before = None
     if cloud:
@@ -105,6 +116,7 @@ def trace(spec: str, method: str = "chat", sets=("live", "synth"), chunk_words: 
         "method": method,
         "chunk_words": chunk_words if method == "chat" else None,
         "sets": list(sets),
+        "split": split,
         **_cost(llm, spec, time.perf_counter() - t0),
         "rows": rows,
     }
@@ -127,7 +139,7 @@ def _cases(tr: dict):
     """(запись, эталон, слова до правки, куски трейса) для каждой записи трейса."""
     from gigaamx.llm import Chunk
 
-    by_id = {r.id: r for r in _recs(tr["sets"])}
+    by_id = {r.id: r for r in _recs(tr["sets"], tr.get("split", "dev"))}
     for row in tr["rows"]:
         rec = by_id[row["rec"]]
         yield rec, read_ref(files_of(rec)["ref"]), _result(rec).words, [Chunk(**c) for c in row["chunks"]]
@@ -137,26 +149,27 @@ def _hyp(words):
     return [(w.start, w.end, w.speaker, w.text) for w in words]
 
 
-def gates(name: str, n_boot: int = 2000) -> dict:
+def gates(name: str, n_boot: int = 2000, only: tuple[str, ...] | None = None, out: str | None = None) -> dict:
     from gigaamx.llm import apply_proposals, content_words
 
     tr = _load(name)
+    use = {g: GATES[g] for g in (only or GATES)}
     rows = []
     for rec, ref, words, chunks in _cases(tr):
         before = cpwer(ref, _hyp(words))
         row = {"rec": rec.id, "set": rec.set, "len": before["length"], "err_before": before["errors"]}
-        for gate, (span, conf, min_span) in GATES.items():
+        for gate, (span, conf, min_span) in use.items():
             ws = copy.deepcopy(words)
             changed = apply_proposals(content_words(ws), chunks, span, conf, min_span)
             row[f"err_{gate}"] = cpwer(ref, _hyp(ws))["errors"]
             row[f"changed_{gate}"] = changed
         rows.append(row)
     b = ratio("err_before", "len")
-    res = {"trace": name, "spec": tr["spec"], "method": tr["method"], "sets": {}}
+    res = {"trace": name, "spec": tr["spec"], "method": tr["method"], "split": tr.get("split", "dev"), "sets": {}}
     for st in tr["sets"]:
         part = [r for r in rows if r["set"] == st]
         res["sets"][st] = {"n": len(part), "cpwer_before": b(part), "gates": {}}
-        for gate in GATES:
+        for gate in use:
             a = ratio(f"err_{gate}", "len")
             res["sets"][st]["gates"][gate] = {
                 "cpwer": a(part),
@@ -165,7 +178,9 @@ def gates(name: str, n_boot: int = 2000) -> dict:
             }
     res["rows"] = rows
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / f"relabel-gates-{name}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
+    (RESULTS / f"{out or 'relabel-gates-' + name}.json").write_text(
+        json.dumps(res, ensure_ascii=False, indent=1) + "\n"
+    )
     return res
 
 
@@ -214,6 +229,96 @@ def errors(name: str) -> dict:
     return {"rows": table}
 
 
+def select() -> dict:
+    """Правило выбора из описания модуля, по всем relabel-gates-*.json (только dev): наименьший средний
+    Δ cpWER по live и synth при Δ ≤ 0 на обоих и среднем Δ < 0 (шлюз, который ничего не меняет, не победитель)."""
+    cands = []
+    for path in sorted(RESULTS.glob("relabel-gates-*.json")):
+        r = json.loads(path.read_text(encoding="utf-8"))
+        for gate in GATES:
+            d = {st: r["sets"][st]["gates"][gate]["delta"][0] for st in ("live", "synth")}
+            mean = sum(d.values()) / len(d)
+            if all(v <= 0 for v in d.values()) and mean < 0:
+                cands.append(
+                    {
+                        "trace": r["trace"],
+                        "spec": r["spec"],
+                        "method": r["method"],
+                        "gate": gate,
+                        "mean_delta": mean,
+                        "delta": d,
+                    }
+                )
+    cands.sort(key=lambda c: c["mean_delta"])
+    res = {"chosen": cands[0] if cands else None, "candidates": cands}
+    (RESULTS / "relabel-select.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
+    return res
+
+
+def oracle(sets=("live", "synth")) -> dict:
+    """Потолок правки говорящих на dev: cpWER, если каждое слово с неверным говорящим получит верного
+    (из говорящих гипотезы, по назначению cpWER) — только среди сомнительных слов и среди всех."""
+    from gigaamx.llm import content_words, doubtful_spans
+
+    tot: dict = {}
+    for rec in _recs(sets):
+        ref, words = read_ref(files_of(rec)["ref"]), _result(rec).words
+        base = cpwer(ref, _hyp(words))
+        assign = base["assignment"]
+        ref2hyp = {r: h for r, h in assign if r is not None and h is not None}
+        segs = sorted(ref, key=lambda s: s.start)
+
+        def truth(w, segs=segs, ref2hyp=ref2hyp):
+            mid = (w.start + w.end) / 2
+            near = [g.speaker for g in segs if g.start - 0.5 <= mid <= g.end + 0.5]
+            return ref2hyp.get(near[0]) if near else None
+
+        res = {"before": base["errors"]}
+        for mode in ("doubt", "all"):
+            ws = copy.deepcopy(words)
+            content = content_words(ws)
+            ok = word_speaker_correct(ref, _hyp(content), assign)
+            if mode == "all":
+                idx = range(len(content))
+            else:
+                spans = doubtful_spans(content, DOUBT, max_words=10**6, bridge=0)
+                idx = [i for a, b in spans for i in range(a, b)]
+            for i in idx:
+                if ok[i] is False and (t := truth(content[i])):
+                    content[i].speaker = t
+            res[mode] = cpwer(ref, _hyp(ws))["errors"]
+        d = tot.setdefault(rec.set, {"length": 0, "before": 0, "doubt": 0, "all": 0})
+        d["length"] += base["length"]
+        for k in ("before", "doubt", "all"):
+            d[k] += res[k]
+    out = {st: {k: d[k] / d["length"] for k in ("before", "doubt", "all")} for st, d in tot.items()}
+    (RESULTS / "relabel-oracle.json").write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def final(n_boot: int = 2000) -> dict:
+    """Сочетание, выбранное select() на dev, — на test, один раз: повторный запуск запрещён журналом."""
+    from .run import meta
+
+    log = RESULTS / "test_runs.jsonl"
+    done = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines() if x.strip()] if log.exists() else []
+    if any(x.get("study") == "relabel" for x in done):
+        raise RuntimeError("Правка говорящих уже прогнана на test; повтор — только в новом цикле")
+    ch = select()["chosen"]
+    if ch is None:
+        raise RuntimeError("На dev нет сочетания с Δ ≤ 0 на обоих наборах: результат отрицательный, test не нужен")
+    dev = _load(ch["trace"])
+    name = f"{ch['trace']}-test"
+    trace(ch["spec"], ch["method"], tuple(dev["sets"]), dev.get("chunk_words") or 80, name, split="test")
+    res = gates(name, n_boot, only=(ch["gate"],), out="relabel-test")
+    m = meta("test")
+    entry = {k: m[k] for k in ("date", "commit", "config_hash", "manifest_sha256")}
+    entry |= {"study": "relabel", "trace": ch["trace"], "gate": ch["gate"]}
+    with open(log, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    return res
+
+
 def _print_gates(res: dict) -> None:
     for st, x in res["sets"].items():
         print(f"{st} (n={x['n']}): cpWER до {x['cpwer_before'] * 100:.2f}")
@@ -245,16 +350,31 @@ def main(argv=None) -> int:
     t.add_argument("--sets", default="live,synth")
     t.add_argument("--chunk", type=int, default=80)
     t.add_argument("--name")
+    t.add_argument("--split", choices=["dev", "test"], default="dev")
     for cmd in ("gates", "errors"):
         sub.add_parser(cmd).add_argument("name")
+    for cmd in ("select", "oracle", "final"):
+        sub.add_parser(cmd)
     args = ap.parse_args(argv)
     _quiet_libraries()
     if args.cmd == "trace":
-        trace(args.model, args.method, tuple(args.sets.split(",")), args.chunk, args.name)
+        trace(args.model, args.method, tuple(args.sets.split(",")), args.chunk, args.name, args.split)
     elif args.cmd == "gates":
         _print_gates(gates(args.name))
-    else:
+    elif args.cmd == "errors":
         _print_errors(errors(args.name))
+    elif args.cmd == "select":
+        for c in select()["candidates"]:
+            d = "  ".join(f"{k} {v * 100:+.2f}" for k, v in c["delta"].items())
+            print(f"{c['mean_delta'] * 100:+.3f}  {c['trace']:42s} {c['gate']:15s} {d}")
+    elif args.cmd == "oracle":
+        for st, x in oracle().items():
+            print(
+                f"{st}: cpWER {x['before'] * 100:.2f}, идеально в сомнительных {x['doubt'] * 100:.2f}, "
+                f"идеально везде {x['all'] * 100:.2f}"
+            )
+    else:
+        _print_gates(final())
     return 0
 
 

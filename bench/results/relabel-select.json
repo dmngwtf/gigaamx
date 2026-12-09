@@ -1,0 +1,158 @@
+{
+ "chosen": {
+  "trace": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm",
+  "spec": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit",
+  "method": "dlm",
+  "gate": "local5",
+  "mean_delta": -0.0033951015371889576,
+  "delta": {
+   "live": -0.005286617601326815,
+   "synth": -0.0015035854730511
+  }
+ },
+ "candidates": [
+  {
+   "trace": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm",
+   "spec": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit",
+   "method": "dlm",
+   "gate": "local5",
+   "mean_delta": -0.0033951015371889576,
+   "delta": {
+    "live": -0.005286617601326815,
+    "synth": -0.0015035854730511
+   }
+  },
+  {
+   "trace": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm",
+   "spec": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit",
+   "method": "dlm",
+   "gate": "doubt",
+   "mean_delta": -0.002809150282319553,
+   "delta": {
+    "live": -0.0034207525655644,
+    "synth": -0.002197547999074706
+   }
+  },
+  {
+   "trace": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm",
+   "spec": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit",
+   "method": "dlm",
+   "gate": "local2-5",
+   "mean_delta": -0.0025658281879612083,
+   "delta": {
+    "live": -0.0036280709028713165,
+    "synth": -0.0015035854730511
+   }
+  },
+  {
+   "trace": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm",
+   "spec": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit",
+   "method": "dlm",
+   "gate": "local5+doubt",
+   "mean_delta": -0.002239024854725477,
+   "delta": {
+    "live": -0.002280501710376248,
+    "synth": -0.002197547999074706
+   }
+  },
+  {
+   "trace": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm",
+   "spec": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit",
+   "method": "dlm",
+   "gate": "local2-5+doubt",
+   "mean_delta": -0.002187195270398748,
+   "delta": {
+    "live": -0.00217684254172279,
+    "synth": -0.002197547999074706
+   }
+  },
+  {
+   "trace": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit-dlm",
+   "spec": "DiarizationLM-Gemma-4-E4B-v2-mlx-4bit",
+   "method": "dlm",
+   "gate": "raw",
+   "mean_delta": -0.0019438731760404032,
+   "delta": {
+    "live": -0.0023841608790297064,
+    "synth": -0.0015035854730511
+   }
+  },
+  {
+   "trace": "qwen3.8-flash-chat",
+   "spec": "cloud:qwen/qwen3.8-flash",
+   "method": "chat",
+   "gate": "doubt",
+   "mean_delta": -0.0017523806660088292,
+   "delta": {
+    "live": -0.0026951383849901367,
+    "synth": -0.0008096229470275218
+   }
+  },
+  {
+   "trace": "qwen3.8-flash-chat",
+   "spec": "cloud:qwen/qwen3.8-flash",
+   "method": "chat",
+   "gate": "local5+doubt",
+   "mean_delta": -0.0011424269064384956,
+   "delta": {
+    "live": -0.00124391002384161,
+    "synth": -0.0010409437890353812
+   }
+  },
+  {
+   "trace": "qwen3.8-flash-chat",
+   "spec": "cloud:qwen/qwen3.8-flash",
+   "method": "chat",
+   "gate": "local2-5+doubt",
+   "mean_delta": -0.0010447683639602523,
+   "delta": {
+    "live": -0.0009329325178811798,
+    "synth": -0.0011566042100393248
+   }
+  },
+  {
+   "trace": "qwen3.8-flash-ask",
+   "spec": "cloud:qwen/qwen3.8-flash",
+   "method": "ask",
+   "gate": "local2-5",
+   "mean_delta": -0.0010365916865346658,
+   "delta": {
+    "live": -0.0020731833730693316,
+    "synth": 0.0
+   }
+  },
+  {
+   "trace": "qwen3.8-flash-ask",
+   "spec": "cloud:qwen/qwen3.8-flash",
+   "method": "ask",
+   "gate": "local2-5+doubt",
+   "mean_delta": -0.0010365916865346658,
+   "delta": {
+    "live": -0.0020731833730693316,
+    "synth": 0.0
+   }
+  },
+  {
+   "trace": "qwen3.8-flash-ask",
+   "spec": "cloud:qwen/qwen3.8-flash",
+   "method": "ask",
+   "gate": "raw",
+   "mean_delta": -0.0005204718945176906,
+   "delta": {
+    "live": 0.0,
+    "synth": -0.0010409437890353812
+   }
+  },
+  {
+   "trace": "qwen3.8-flash-ask",
+   "spec": "cloud:qwen/qwen3.8-flash",
+   "method": "ask",
+   "gate": "doubt",
+   "mean_delta": -0.0005204718945176906,
+   "delta": {
+    "live": 0.0,
+    "synth": -0.0010409437890353812
+   }
+  }
+ ]
+}
