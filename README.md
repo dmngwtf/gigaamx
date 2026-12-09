@@ -9,6 +9,8 @@ English · [Русский: офлайн-расшифровка русской �
 
 gigaamx is offline Russian speech-to-text (ASR) with speaker diarization for Apple Silicon Macs (M1 and later). It runs [GigaAM](https://github.com/salute-developers/GigaAM) through MLX for recognition and [pyannote speaker-diarization-3.1](https://hf.co/pyannote/speaker-diarization-3.1) to work out who spoke when. It comes as a native macOS app, a CLI and a Python API.
 
+Of the open tools we measured on the same Russian benchmark, gigaamx makes the fewest who-said-what errors. It was compared with the same two models joined by the WhisperX word rule, and with gigastt, another open GigaAM-based tool with speaker labels. The numbers are in [Comparison](#comparison).
+
 On a MacBook Pro M4 Pro, a 25-minute meeting takes 81 seconds. After that, changing the speaker count, the names or the backchannel mode takes 0.2 seconds, because the expensive stages are cached. Audio never leaves the machine: after a one-time model download of about 930 MB, nothing needs the network.
 
 Every step of the pipeline is measured on a benchmark of open Russian recordings in [`bench/`](bench), with thresholds chosen on a dev split and results reported on a held-out test split. Results that did not hold up are reported too, in [Benchmark](#benchmark) and [docs/report.md](docs/report.md).
@@ -16,6 +18,22 @@ Every step of the pipeline is measured on a benchmark of open Russian recordings
 <p align="center">
   <img src="docs/screenshot.png" width="820" alt="gigaamx macOS app: a Russian meeting transcript split by speaker, with history, speaker shares and re-count settings">
 </p>
+
+## Comparison
+
+<!-- bench:headline:en -->
+| Test split | gigaamx 0.5 | pyannote 3.1 + GigaAM, WhisperX word rule | gigastt 2.23 |
+|---|---|---|---|
+| Who said what, cpWER %: synthetic dialogues | **16.9** | 18.3 | 24.8 |
+| Who said what, cpWER %: synthetic stereo calls | **25.6**; 6.4 with `--stereo-split` | 27.9 | 56.3 |
+| Who spoke when, DER ±0.25 s %: real calls | **9.0** | **9.0** | 31.9 (9 of 10) |
+| Who spoke when, DER ±0.25 s %: synthetic stereo calls | **11.5** | 15.0 | 29.1 |
+| Speaker count right, % of recordings: real calls | **80.0** | 70.0 | 0.0 (9 of 10) |
+<!-- /bench:headline:en -->
+
+Lower is better except in the last row; the best result in each row is in bold. cpWER is the share of words that are misrecognized or given to the wrong speaker. DER is the share of time where the speaker is wrong.
+
+The widest gap is with gigastt: on real calls gigaamx has about 3.5 times less timing error, and on stereo calls half as many word errors. Against the same two models without the extra steps, gigaamx gains from speaker cleanup and from giving words to the owner of the sentence. The difference is statistically solid for cpWER on synthetic dialogues (1.4 points) and DER on stereo calls (3.5 points); in the other rows the 95% interval touches zero. Without a collar, the plain pipeline has lower DER, by 1.3–2.7 points, because gigaamx merges short pauses inside a turn. All metrics with intervals are in [Benchmark](#benchmark).
 
 ## Example
 
@@ -63,9 +81,20 @@ Since 0.5 the report also carries name suggestions with the quote they rest on, 
 
 ## Install
 
-You need an Apple Silicon Mac with macOS 14 or later (the oldest MLX and PyTorch wheels target 14.0), [Homebrew](https://brew.sh) and a free Hugging Face account.
+What you need:
+
+- An Apple Silicon Mac (M1 or later) with macOS 14 or later. The oldest MLX and PyTorch wheels target 14.0. gigaamx has not been tried on 8 GB Macs: at its peak it takes up to 7 GB including GPU buffers.
+- ffmpeg from [Homebrew](https://brew.sh): `brew install ffmpeg`.
+- A free Hugging Face account. Once, you accept the terms of two pyannote models and create a token for the download, as described in [Models](#models).
+- About 2.5 GB of disk: 1.6 GB for the app and 930 MB for the models.
 
 ### macOS app
+
+Download `gigaamx-0.5.0-arm64.dmg` from the [releases page](https://github.com/dmngwtf/gigaamx/releases/latest) and drag gigaamx into Applications.
+
+The app is ad-hoc signed and not notarized, so macOS blocks the first launch. Open System Settings → Privacy & Security and click Open Anyway. You only do this once.
+
+You can also build the app yourself; a copy built on your Mac opens normally:
 
 ```bash
 brew install ffmpeg uv
@@ -74,9 +103,7 @@ git clone https://github.com/dmngwtf/gigaamx && cd gigaamx
 scripts/build_app.sh --dmg        # dist/gigaamx.app and dist/gigaamx-<version>-arm64.dmg
 ```
 
-The bundle carries its own Python 3.12 with all dependencies and a small Swift launcher that shows the UI in a WKWebView. The .app takes 1.5 GB, the .dmg 667 MB. ffmpeg still comes from Homebrew.
-
-The app is ad-hoc signed and not notarized. A copy you built yourself opens normally. A .dmg copied to another Mac is blocked on first launch: open it once from System Settings → Privacy & Security → Open Anyway.
+The bundle carries its own Python 3.12 with all dependencies and a small Swift launcher that shows the UI in a WKWebView. The .dmg is 723 MB. ffmpeg still comes from Homebrew.
 
 To transcribe, drop a recording onto the window or the Dock icon, or press ⌘O. Past transcripts stay in the history on the left. Clicking a timestamp plays the audio from there, and ⌘F searches the dialogue. [Correcting a transcript](#correcting-a-transcript) covers editing.
 

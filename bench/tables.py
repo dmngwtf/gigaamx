@@ -488,7 +488,81 @@ def table_relabel_test(lang: str) -> str:
     return _table(head, rows)
 
 
+HEADLINE_SYSTEMS = ("gigaamx", "naive", "gigastt")
+HEADLINE_HEAD = {
+    "en": ["Test split", "gigaamx 0.5", "pyannote 3.1 + GigaAM, WhisperX word rule", "gigastt 2.23"],
+    "ru": ["Часть test", "gigaamx 0.5", "pyannote 3.1 + GigaAM, слова по правилу WhisperX", "gigastt 2.23"],
+}
+HEADLINE_ROWS = (  # (набор, метрика, меньше — лучше, подпись en, подпись ru)
+    (
+        "synth",
+        "cpwer",
+        True,
+        "Who said what, cpWER %: synthetic dialogues",
+        "Кто что сказал, cpWER %: синтетические диалоги",
+    ),
+    (
+        "stereo",
+        "cpwer",
+        True,
+        "Who said what, cpWER %: synthetic stereo calls",
+        "Кто что сказал, cpWER %: синтетические стерео-звонки",
+    ),
+    (
+        "live",
+        "der25",
+        True,
+        "Who spoke when, DER ±0.25 s %: real calls",
+        "Кто когда говорил, DER ±0,25 с %: реальные звонки",
+    ),
+    (
+        "stereo",
+        "der25",
+        True,
+        "Who spoke when, DER ±0.25 s %: synthetic stereo calls",
+        "Кто когда говорил, DER ±0,25 с %: синтетические стерео-звонки",
+    ),
+    (
+        "live",
+        "spk_exact",
+        False,
+        "Speaker count right, % of recordings: real calls",
+        "Число говорящих угадано, % записей: реальные звонки",
+    ),
+)
+
+
+def table_headline(lang: str, split: str = "test") -> str:
+    """Короткое сравнение для начала README: gigaamx и две базы, лучшее в строке жирным."""
+    res = load(split)
+    if not res:
+        return "_нет результатов_" if lang == "ru" else "_no results yet_"
+    rows = []
+    for set_name, metric, lower, label_en, label_ru in HEADLINE_ROWS:
+        systems = res["summary"][set_name]
+        vals = {n: round(systems[n][metric][0] * 100, 1) for n in HEADLINE_SYSTEMS if n in systems}
+        best = (min if lower else max)(vals.values())
+        cells = []
+        for n in HEADLINE_SYSTEMS:
+            if n not in vals:
+                cells.append("—")
+                continue
+            cell = pct(vals[n] / 100, lang)
+            if vals[n] == best:
+                cell = f"**{cell}**"
+            total = systems["gigaamx"]["n"]
+            if systems[n]["n"] < total:
+                cell += f" ({systems[n]['n']} {'из' if lang == 'ru' else 'of'} {total})"
+            if n == "gigaamx" and set_name == "stereo" and metric == "cpwer" and "stereo-split" in systems:
+                split_v = pct(systems["stereo-split"][metric][0], lang)
+                cell += f"; {split_v} {'со' if lang == 'ru' else 'with'} `--stereo-split`"
+            cells.append(cell)
+        rows.append([label_ru if lang == "ru" else label_en, *cells])
+    return _table(HEADLINE_HEAD[lang], rows)
+
+
 TABLES = {
+    "headline": table_headline,
     "data": table_data,
     "main": table_main,
     "ablation": table_ablation,

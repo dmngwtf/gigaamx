@@ -24,6 +24,7 @@
 ### Changed
 
 - `--phantom-cosine` default lowered from 0.65 to 0.60, chosen on dev.
+- README: a comparison with both baselines at the top, a list of what you need, and the app as a download from the releases page.
 
 ### Not enabled
 
